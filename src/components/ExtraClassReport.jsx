@@ -107,7 +107,7 @@ export default function ExtraClassReport() {
   const download = () => {
     downloadTablePdf({
       filename: `extra-class-${period}-${range.from}-to-${range.to}.pdf`,
-      title: 'Extra class (ER) report',
+      title: 'ER report',
       subtitle: [
         periodLabel,
         `${scope}  ·  ${pretty(range.from)} to ${pretty(range.to)}`,
@@ -124,7 +124,7 @@ export default function ExtraClassReport() {
         row.days,
         row.served,
         row.missed,
-        row.notMarked,
+        row.notMarked ? 'Not marked' : 'Marked',
         pretty(row.lastDate),
       ]),
     })
@@ -289,7 +289,11 @@ export default function ExtraClassReport() {
                         {row.missed}
                       </span>
                     </td>
-                    <td>{row.notMarked}</td>
+                    <td>
+                      <span className={`ecr-chip${row.notMarked ? ' is-alert' : ' is-ok'}`}>
+                        {row.notMarked ? 'Not marked' : 'Marked'}
+                      </span>
+                    </td>
                     <td>{pretty(row.lastDate)}</td>
                   </tr>
                 ))

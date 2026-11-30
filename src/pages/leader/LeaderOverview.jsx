@@ -56,7 +56,7 @@ export default function LeaderOverview({ data }) {
           tone={stats.exitOpen ? 'alert' : 'ok'}
         />
         <Stat
-          label="Entry checks"
+          label="Entry restriction"
           value={stats.entryPending}
           note={stats.entryPending ? 'With the teacher' : 'All clear'}
           tone={stats.entryPending ? 'warn' : 'ok'}

@@ -23,7 +23,7 @@ const NAV = [
   },
   {
     id: 'extra-report',
-    label: 'Extra class report',
+    label: 'ER report',
     href: routeHref('superadmin/extra-report'),
   },
   { id: 'inbox', label: 'Inbox', href: routeHref('superadmin/inbox') },
@@ -40,9 +40,9 @@ const PAGE_META = {
     subtitle: 'Bus routes, late cut-offs and student route assignments',
   },
   'extra-report': {
-    title: 'Extra class report',
+    title: 'ER report',
     subtitle:
-      'Students whose exit restriction the class teacher acknowledged, and how often they served the extra class',
+      'Students whose exit restriction the class teacher acknowledged, and how often they served extra class (ER)',
   },
   broadcast: { title: 'Broadcast', subtitle: 'Snapshots saved automatically before the 30-day delete' },
   announcement: { title: 'Announcement', subtitle: 'Announcements for the school' },

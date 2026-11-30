@@ -27,7 +27,7 @@ const NAV = [
   { id: 'data-entry', label: 'Data entry', href: routeHref('admin/data-entry') },
   {
     id: 'extra-report',
-    label: 'Extra class report',
+    label: 'ER report',
     href: routeHref('admin/extra-report'),
   },
   { id: 'inbox', label: 'Inbox', href: routeHref('admin/inbox') },
@@ -45,7 +45,7 @@ const PAGES = {
   modules: { title: 'Modules', crumb: 'Modules' },
   register: { title: 'Daily register', crumb: 'Daily register' },
   'data-entry': { title: 'Data Entry', crumb: '' },
-  'extra-report': { title: 'Extra class report', crumb: 'Extra class report' },
+  'extra-report': { title: 'ER report', crumb: 'ER report' },
   inbox: { title: 'Inbox', crumb: 'Inbox' },
 }
 

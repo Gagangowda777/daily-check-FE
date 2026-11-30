@@ -5,7 +5,7 @@ export default function LeaderEntry({ data }) {
 
   return (
     <ExcelSheet
-      title="Entry checks"
+      title="Entry restriction"
       meta={`${data.entry.length} pending · ${handedOver.length} with admin`}
       note="Entry restrictions stay open until the class teacher clears the subjects with the teacher concerned."
       columns={['Sl. no.', 'Roll no', 'Student', 'Pending subjects', 'Status']}
@@ -13,7 +13,7 @@ export default function LeaderEntry({ data }) {
       {data.entry.length === 0 ? (
         <tr>
           <td className="xls-empty" colSpan={5}>
-            All entry checks are closed for this section.
+            All entry restrictions are closed for this section.
           </td>
         </tr>
       ) : (

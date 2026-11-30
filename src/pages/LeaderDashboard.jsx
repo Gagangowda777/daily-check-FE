@@ -18,8 +18,8 @@ const NAV = [
   { id: 'overview', label: 'Overview', href: routeHref('leader/overview') },
   { id: 'register', label: 'Class register', href: routeHref('leader/register') },
   { id: 'exit', label: 'Exit restrictions', href: routeHref('leader/exit') },
+  { id: 'entry', label: 'Entry restriction', href: routeHref('leader/entry') },
   { id: 'buses', label: 'Late arrivals', href: routeHref('leader/buses') },
-  { id: 'entry', label: 'Entry checks', href: routeHref('leader/entry') },
   { id: 'trend', label: 'Attendance trend', href: routeHref('leader/trend') },
   { id: 'inbox', label: 'Inbox', href: routeHref('leader/inbox') },
 ]
@@ -33,7 +33,7 @@ const PAGE_META = {
   register: { title: 'Class register', subtitle: 'Today’s attendance for your section' },
   exit: { title: 'Exit restrictions', subtitle: 'Who cannot leave, and where each one stands' },
   buses: { title: 'Late bus arrivals', subtitle: 'Students whose bus reached after the cut-off' },
-  entry: { title: 'Entry checks', subtitle: 'Subjects still pending with the class teacher' },
+  entry: { title: 'Entry restriction', subtitle: 'Subjects still pending with the class teacher' },
   trend: {
     title: 'Attendance trend',
     subtitle: 'Attendance, buses and exits over the last days',

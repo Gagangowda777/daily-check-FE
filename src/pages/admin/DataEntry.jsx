@@ -93,6 +93,7 @@ export default function DataEntry({ date }) {
   const [ncStudentQuery, setNcStudentQuery] = useState('')
   const [buses, setBuses] = useState([])
   const [busTimes, setBusTimes] = useState({})
+  const [busLoading, setBusLoading] = useState(false)
   const [removed, setRemoved] = useState({ exit: [], entry: [] })
   const [loadedKey, setLoadedKey] = useState('')
   const [busy, setBusy] = useState('')
@@ -100,6 +101,8 @@ export default function DataEntry({ date }) {
   const [error, setError] = useState('')
   const [dirty, setDirty] = useState(false)
   const [repeats, setRepeats] = useState(null)
+  // A roll number typed twice on the same sheet asks before it is kept.
+  const [duplicate, setDuplicate] = useState(null)
   // Exit restrictions carried over from the previous school day, and the extra
   // reason the coordinator types for each one.
   const [carry, setCarry] = useState(null)
@@ -116,18 +119,11 @@ export default function DataEntry({ date }) {
     setDirty(true)
   }, [exitRows, entryRows, ncValues])
 
-  const load = async (fresh = false) => {
-    // Yesterday's uncleared exit restrictions join today's sheet first, so the
-    // rows are already there when the "appeared yesterday" pop-up opens.
-    const carried = await api.dataEntryCarryOver({ date }).catch(() => null)
-    const [sheet, transport] = await Promise.all([
-      api.dataEntry(date),
-      api.transportToday({ date }),
-    ])
-
+  // The sheet and the bus log load as separate requests: the table never waits
+  // for the transport list, and a save reloads only the sheet it changed.
+  const applySheet = (sheet) => {
     skipDirty.current = true
     setDirty(false)
-    if (fresh) setActiveNcSection(null)
     setExitRows(
       savedRowsLast(
         (sheet.exit || []).map((row) => ({
@@ -167,19 +163,49 @@ export default function DataEntry({ date }) {
         ])
       )
     )
+    setRemoved({ exit: [], entry: [] })
+    setLoadedKey(date)
+  }
+
+  const applyTransport = (transport) => {
     setBuses(transport.routes || [])
     setBusTimes(
       Object.fromEntries((transport.routes || []).map((route) => [route.route, route.arrivalTime || '']))
     )
-    setRemoved({ exit: [], entry: [] })
-    setLoadedKey(date)
+  }
+
+  // Only the sheet is reloaded after a save; the bus log is left as it is.
+  const loadSheet = async () => applySheet(await api.dataEntry(date))
+
+  const loadTransport = async () => {
+    setBusLoading(true)
+    try {
+      // The bus tab shows arrival times and late counts, so it asks for the
+      // light route list instead of every rider on every route.
+      applyTransport(await api.transportToday({ date, lite: 1 }))
+    } finally {
+      setBusLoading(false)
+    }
+  }
+
+  const load = async (fresh = false) => {
+    // Yesterday's uncleared exit restrictions join today's sheet first, so the
+    // rows are already there when the "appeared yesterday" pop-up opens.
+    const [carried, sheet] = await Promise.all([
+      fresh ? api.dataEntryCarryOver({ date }).catch(() => null) : null,
+      api.dataEntry(date),
+    ])
+
+    applySheet(sheet)
     if (fresh) {
+      setActiveNcSection(null)
       setNotice('')
       setError('')
       // Only a fresh day load opens the pop-up; a save refresh must not.
       setCarry(carried?.added ? carried : null)
       setCarryNotes({})
     }
+    await loadTransport()
   }
 
   useEffect(() => {
@@ -195,9 +221,10 @@ export default function DataEntry({ date }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [date])
 
-  const refresh = async () => {
+  // Reloads just the sheet a save changed, and keeps its failure message.
+  const refresh = async (what = 'sheet') => {
     try {
-      await load()
+      await (what === 'transport' ? loadTransport() : loadSheet())
     } catch (err) {
       setError(err.message)
     }
@@ -207,9 +234,26 @@ export default function DataEntry({ date }) {
 
   // ---- shared row helpers ------------------------------------------------
 
-  const lookup = async (index, rawRoll, setList) => {
+  const lookup = async (index, rawRoll, sheet) => {
     const norm = rawRoll.trim().toUpperCase()
     if (norm.length < 4) return
+
+    const setList = sheet === 'exit' ? setExitRows : setEntryRows
+    const list = sheet === 'exit' ? exitRows : entryRows
+    const repeat = list.find((row, i) => i !== index && row.rollNo.trim().toUpperCase() === norm)
+    if (repeat) {
+      // The same student can go on the sheet twice on purpose, with another
+      // reason; the coordinator confirms it here first.
+      setDuplicate({
+        sheet,
+        index,
+        rollNo: norm,
+        name: repeat.name || '',
+        classLabel: repeat.classLabel || '',
+        reason: (sheet === 'exit' ? repeat.reason : repeat.subjects) || '',
+      })
+      return
+    }
 
     try {
       const res = await api.student(norm)
@@ -245,13 +289,60 @@ export default function DataEntry({ date }) {
   const saveRestrictions = async (sheet) => {
     const isExit = sheet === 'exit'
     const list = isExit ? exitRows : entryRows
-    const rows = list
-      .filter((row) => row.rollNo.trim())
-      .map((row) =>
-        isExit
-          ? { rollNo: row.rollNo.trim().toUpperCase(), reason: row.reason.trim(), status: row.status }
-          : { rollNo: row.rollNo.trim().toUpperCase(), subjects: row.subjects.trim() }
-      )
+    const merged = new Map()
+
+    // A student added twice with another reason is saved as one row with the
+    // reasons joined, so a repeated roll number never overwrites the first.
+    // Rows already on the register lead, so their status and reason survive and
+    // the reason typed on a fresh row is the one appended.
+    const ordered = [...list].sort((a, b) => Number(Boolean(b.saved)) - Number(Boolean(a.saved)))
+    for (const row of ordered) {
+      const rollNo = row.rollNo.trim().toUpperCase()
+      if (!rollNo) continue
+      const existing = merged.get(rollNo)
+
+      if (isExit) {
+        const reason = row.reason.trim()
+        if (!existing) {
+          merged.set(rollNo, {
+            rollNo,
+            reason,
+            status: row.status,
+            parts: reason ? [reason.toLowerCase()] : [],
+          })
+          continue
+        }
+        if (reason && !existing.parts.includes(reason.toLowerCase())) {
+          existing.parts.push(reason.toLowerCase())
+          existing.reason = existing.reason ? `${existing.reason} · ${reason}` : reason
+        }
+        continue
+      }
+
+      const subjects = row.subjects
+        .split(/[,;/+]+/)
+        .map((item) => item.trim())
+        .filter(Boolean)
+      if (!existing) {
+        merged.set(rollNo, {
+          rollNo,
+          subjects,
+          parts: subjects.map((item) => item.toLowerCase()),
+        })
+        continue
+      }
+      for (const subject of subjects) {
+        if (existing.parts.includes(subject.toLowerCase())) continue
+        existing.parts.push(subject.toLowerCase())
+        existing.subjects.push(subject)
+      }
+    }
+
+    const rows = [...merged.values()].map((row) =>
+      isExit
+        ? { rollNo: row.rollNo, reason: row.reason, status: row.status }
+        : { rollNo: row.rollNo, subjects: row.subjects.join(', ') }
+    )
 
     if (rows.length === 0 && removed[sheet].length === 0) {
       setError('Add at least one row to the sheet first.')
@@ -296,6 +387,25 @@ export default function DataEntry({ date }) {
     } finally {
       setBusy('')
     }
+  }
+
+  // "Do not add": a fresh row is dropped, an edited saved row keeps its place
+  // with the roll number cleared so nothing on the register is lost.
+  const cancelDuplicate = () => {
+    const target = duplicate
+    setDuplicate(null)
+    if (!target) return
+
+    const setList = target.sheet === 'exit' ? setExitRows : setEntryRows
+    setList((current) => {
+      const row = current[target.index]
+      if (!row) return current
+      const typed = String(target.sheet === 'exit' ? row.reason : row.subjects).trim()
+      if (!row.saved && !typed) return current.filter((_, i) => i !== target.index)
+      return current.map((item, i) =>
+        i === target.index ? { ...item, rollNo: '', name: '', classLabel: '' } : item
+      )
+    })
   }
 
   const saveNc = async () => {
@@ -441,7 +551,7 @@ export default function DataEntry({ date }) {
     try {
       const res = await api.transportArrive(route, { date, time })
       setNotice(`${route} arrival saved at ${time}, ${res.late ? 'late' : 'not late'} (cut-off ${res.cutoff}).`)
-      await refresh()
+      await refresh('transport')
     } catch (err) {
       setError(err.message)
     } finally {
@@ -543,7 +653,7 @@ export default function DataEntry({ date }) {
                     value={row.rollNo}
                     placeholder="26A141"
                     onChange={(event) => patch(setExitRows, index, { rollNo: event.target.value })}
-                    onBlur={(event) => lookup(index, event.target.value, setExitRows)}
+                    onBlur={(event) => lookup(index, event.target.value, 'exit')}
                   />
                 </td>
                 <td className="xls-name">{row.name || '-'}</td>
@@ -601,7 +711,7 @@ export default function DataEntry({ date }) {
                     value={row.rollNo}
                     placeholder="26A131"
                     onChange={(event) => patch(setEntryRows, index, { rollNo: event.target.value })}
-                    onBlur={(event) => lookup(index, event.target.value, setEntryRows)}
+                    onBlur={(event) => lookup(index, event.target.value, 'entry')}
                   />
                 </td>
                 <td className="xls-name">{row.name || '-'}</td>
@@ -767,7 +877,13 @@ export default function DataEntry({ date }) {
           meta={`${buses.filter((bus) => bus.late).length} late route${buses.filter((bus) => bus.late).length === 1 ? '' : 's'}`}
           columns={['Sl. No.', 'Route', 'Scheduled', 'Arrival', 'Late / Not late', 'Students late on this route']}
         >
-          {buses.length === 0 ? (
+          {busLoading && buses.length === 0 ? (
+            <tr>
+              <td className="xls-empty" colSpan={6}>
+                Loading the bus routes…
+              </td>
+            </tr>
+          ) : buses.length === 0 ? (
             <tr>
               <td className="xls-empty" colSpan={6}>
                 No routes on the bus log for this date.
@@ -814,8 +930,11 @@ export default function DataEntry({ date }) {
                 </td>
                 <td>
                   <span className="xls-count">
-                    {bus.students?.filter((student) => student.busLate).length || 0} student
-                    {(bus.students?.filter((student) => student.busLate).length || 0) === 1 ? '' : 's'}
+                    {bus.studentsLate ?? bus.students?.filter((student) => student.busLate).length ?? 0}{' '}
+                    student
+                    {(bus.studentsLate ?? bus.students?.filter((student) => student.busLate).length ?? 0) === 1
+                      ? ''
+                      : 's'}
                   </span>
                 </td>
               </tr>
@@ -856,6 +975,46 @@ export default function DataEntry({ date }) {
           >
             {busy === 'nc' ? 'Saving…' : 'Save student NCs'}
           </button>
+        </div>
+      ) : null}
+
+      {duplicate ? (
+        <div className="de-modal" role="presentation" onClick={cancelDuplicate}>
+          <div
+            className="de-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Student already on the list"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="de-dialog-head">
+              <h3>Already on this list</h3>
+              <button
+                type="button"
+                className="de-dialog-close"
+                aria-label="Close"
+                onClick={cancelDuplicate}
+              >
+                ✕
+              </button>
+            </div>
+            <p className="de-dialog-sub">
+              {duplicate.rollNo}
+              {duplicate.name ? ` · ${duplicate.name}` : ''}
+              {duplicate.classLabel ? ` · ${duplicate.classLabel}` : ''} is already on the{' '}
+              {duplicate.sheet === 'exit' ? 'exit' : 'entry'} restriction list
+              {duplicate.reason ? ` (${duplicate.reason})` : ''}. Do you want to add it again with a
+              different reason?
+            </p>
+            <div className="de-dialog-actions">
+              <button type="button" className="de-btn is-primary" onClick={() => setDuplicate(null)}>
+                Add again
+              </button>
+              <button type="button" className="de-btn" onClick={cancelDuplicate}>
+                Do not add
+              </button>
+            </div>
+          </div>
         </div>
       ) : null}
 
