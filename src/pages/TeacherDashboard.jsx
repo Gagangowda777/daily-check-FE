@@ -50,6 +50,7 @@ export default function TeacherDashboard({ session, route, onSignOut }) {
   const [state, setState] = useState({ key: '', data: null })
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [noticePage, setNoticePage] = useState('')
   const [busy, setBusy] = useState('')
 
   const key = `${grade}:${section}:${date}:${version}`
@@ -72,8 +73,15 @@ export default function TeacherDashboard({ session, route, onSignOut }) {
     }
   }, [grade, section, date, key])
 
+  // A result belongs to the section it was made in, so it is only shown on
+  // that section instead of carrying the banner across the whole dashboard.
+  const shownNotice = noticePage === page ? notice : ''
+
   const refresh = (message) => {
-    if (message) setNotice(message)
+    if (message) {
+      setNotice(message)
+      setNoticePage(page)
+    }
     setVersion((value) => value + 1)
   }
 
@@ -158,9 +166,9 @@ export default function TeacherDashboard({ session, route, onSignOut }) {
           </section>
         ) : null}
         {error ? <div className="banner">{error}</div> : null}
-        {notice ? (
+        {shownNotice ? (
           <p className="action-notice" role="status">
-            {notice}
+            {shownNotice}
           </p>
         ) : null}
 
