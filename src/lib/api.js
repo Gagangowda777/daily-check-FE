@@ -180,6 +180,12 @@ export const api = {
   teacherClose: (payload) => post('/teacher/check/close', payload),
   teacherMessage: (payload) => post('/teacher/message', payload),
 
+  extraClassReport: (params) => get(`/reports/extra-class?${query(params)}`),
+
+  disciplinaryExtraClass: (params) => get(`/disciplinary/extra-class?${query(params)}`),
+  disciplinaryMarkExtraClass: (rollNo, payload) =>
+    post(`/disciplinary/extra-class/${encodeURIComponent(rollNo)}`, payload),
+
   transportToday: (params) => get(`/transport/today?${query(params)}`),
   transportRoutes: () => get('/transport/routes'),
   transportRouteUpdate: (route, payload) =>
@@ -238,6 +244,7 @@ export const api = {
       `/datasheet/${encodeURIComponent(date)}/nc/${encodeURIComponent(grade)}/${encodeURIComponent(section)}/students`
     ),
   saveDataEntry: (payload) => post('/datasheet/entry', payload),
+  dataEntryCarryOver: (payload) => post('/datasheet/carry-over', payload),
   saveNcSheet: (payload) => post('/datasheet/nc', payload),
 
   settings: () => get('/settings'),

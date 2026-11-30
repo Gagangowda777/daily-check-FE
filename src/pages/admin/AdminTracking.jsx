@@ -368,7 +368,7 @@ export default function AdminTracking({
               <th className="trk-sno-head">S.No</th>
               <th>Class / Name</th>
               <th>View status / Timeline</th>
-              <th>Uploaded photo</th>
+              <th>{leaderView ? 'Uploaded screenshot' : 'Uploaded photo'}</th>
             </tr>
           </thead>
           <tbody>
@@ -428,7 +428,7 @@ export default function AdminTracking({
                         ) : null}
                       </>
                     ) : (
-                      <span>No photo</span>
+                      <span>{leaderView ? 'No Screenshot' : 'No Photo'}</span>
                     )}
                     {kind === 'announcement' &&
                     announcementUploader &&

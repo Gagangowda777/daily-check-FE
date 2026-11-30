@@ -8,6 +8,7 @@ import AdminOverview from './admin/AdminOverview.jsx'
 import AdminRegister from './admin/AdminRegister.jsx'
 import AdminSections from './admin/AdminSections.jsx'
 import DataEntry from './admin/DataEntry.jsx'
+import ExtraClassReport from '../components/ExtraClassReport.jsx'
 import ChatInbox from '../components/ChatInbox.jsx'
 import InboxHub from '../components/InboxHub.jsx'
 import InfoTip from '../components/InfoTip.jsx'
@@ -24,6 +25,11 @@ const GRADES = [
 // them.
 const NAV = [
   { id: 'data-entry', label: 'Data entry', href: routeHref('admin/data-entry') },
+  {
+    id: 'extra-report',
+    label: 'Extra class report',
+    href: routeHref('admin/extra-report'),
+  },
   { id: 'inbox', label: 'Inbox', href: routeHref('admin/inbox') },
 ]
 
@@ -39,6 +45,7 @@ const PAGES = {
   modules: { title: 'Modules', crumb: 'Modules' },
   register: { title: 'Daily register', crumb: 'Daily register' },
   'data-entry': { title: 'Data Entry', crumb: '' },
+  'extra-report': { title: 'Extra class report', crumb: 'Extra class report' },
   inbox: { title: 'Inbox', crumb: 'Inbox' },
 }
 
@@ -117,6 +124,8 @@ export default function Dashboard({ session, route, onSignOut }) {
   const subtitle =
     page === 'inbox' ? (
       'Chats, archived broadcast snapshots and announcements'
+    ) : page === 'extra-report' ? (
+      'Students whose exit restriction the class teacher acknowledged, and how often they served the extra class'
     ) : page === 'data-entry' ? (
       <span className="page-meta">
         <span>{filters.total ? `${filters.total.toLocaleString()} on roster` : 'Loading roster…'}</span>
@@ -136,7 +145,7 @@ export default function Dashboard({ session, route, onSignOut }) {
       subtitle={subtitle}
       onSignOut={onSignOut}
     >
-      {page === 'inbox' ? null : (
+      {page === 'inbox' || page === 'extra-report' ? null : (
       <section className="control-bar">
         <div className="control-row">
           <div className="date-field">
@@ -212,6 +221,8 @@ export default function Dashboard({ session, route, onSignOut }) {
         <InboxHub readTracking canPostAnnouncement>
           <ChatInbox role="admin" />
         </InboxHub>
+      ) : page === 'extra-report' ? (
+        <ExtraClassReport />
       ) : page === 'sections' ? (
         <AdminSections date={date} grade={grade} section={section} reload={reload} />
       ) : page === 'modules' ? (

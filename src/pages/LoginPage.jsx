@@ -7,6 +7,11 @@ const LOGIN_TYPES = [
   { id: 'superadmin', label: 'Super Admin', email: 'superadmin@dailycheck.demo' },
   { id: 'admin', label: 'Admin / Coordinator', email: 'admin@dailycheck.demo' },
   { id: 'transport', label: 'Transport In-Charge', email: 'transport@dailycheck.demo' },
+  {
+    id: 'disciplinary',
+    label: 'Disciplinary In-Charge',
+    email: 'disciplinary@dailycheck.demo',
+  },
   { id: 'teacher', label: 'Class Teacher', email: 'teacher@dailycheck.demo' },
   { id: 'leader', label: 'Class Leader', email: 'leader@dailycheck.demo' },
 ]

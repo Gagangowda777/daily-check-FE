@@ -14,13 +14,24 @@ const TABS = [
   { id: 'bus', label: '4. Bus Log' },
 ]
 
-const STATUSES = [
-  { id: 'pending', label: 'Pending' },
-  { id: 'acknowledged', label: 'Acknowledged' },
-  { id: 'absent', label: 'Absent' },
-  { id: 'excused', label: 'Excused' },
-  { id: 'resolved', label: 'Resolved' },
-]
+// Every section's data for the day has to be entered before this clock.
+const ENTRY_DEADLINE = '10:30'
+
+const istClockNow = () =>
+  new Date().toLocaleTimeString('en-GB', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  })
+
+const istToday = () =>
+  new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
+
+const toMinutes = (clock) => {
+  const [hours, minutes] = String(clock || '').split(':').map(Number)
+  return Number.isFinite(hours) && Number.isFinite(minutes) ? hours * 60 + minutes : null
+}
 
 const PU1_SECTIONS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'HA']
 const PU2_SECTIONS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N']
@@ -89,6 +100,11 @@ export default function DataEntry({ date }) {
   const [error, setError] = useState('')
   const [dirty, setDirty] = useState(false)
   const [repeats, setRepeats] = useState(null)
+  // Exit restrictions carried over from the previous school day, and the extra
+  // reason the coordinator types for each one.
+  const [carry, setCarry] = useState(null)
+  const [carryNotes, setCarryNotes] = useState({})
+  const [carryBusy, setCarryBusy] = useState(false)
   const skipDirty = useRef(true)
   const freshRolls = useRef({ exit: [], entry: [] })
 
@@ -101,6 +117,9 @@ export default function DataEntry({ date }) {
   }, [exitRows, entryRows, ncValues])
 
   const load = async (fresh = false) => {
+    // Yesterday's uncleared exit restrictions join today's sheet first, so the
+    // rows are already there when the "appeared yesterday" pop-up opens.
+    const carried = await api.dataEntryCarryOver({ date }).catch(() => null)
     const [sheet, transport] = await Promise.all([
       api.dataEntry(date),
       api.transportToday({ date }),
@@ -157,6 +176,9 @@ export default function DataEntry({ date }) {
     if (fresh) {
       setNotice('')
       setError('')
+      // Only a fresh day load opens the pop-up; a save refresh must not.
+      setCarry(carried?.added ? carried : null)
+      setCarryNotes({})
     }
   }
 
@@ -250,7 +272,8 @@ export default function DataEntry({ date }) {
         [sheet]: [...new Set([...freshRolls.current[sheet], ...addedRolls])],
       }
       setNotice(
-        `${res.saved} row${res.saved === 1 ? '' : 's'} saved to the register for ${prettyDate(date)}.`
+        `${res.saved} row${res.saved === 1 ? '' : 's'} saved to the register for ${prettyDate(date)}.` +
+          (res.late ? ` Saved after the ${res.cutoff} am deadline.` : '')
       )
       if (res.repeats?.length) {
         setRepeats({
@@ -300,6 +323,36 @@ export default function DataEntry({ date }) {
       setError(err.message)
     } finally {
       setBusy('')
+    }
+  }
+
+  // The pop-up explains why each student is on today's sheet again and lets the
+  // coordinator add another reason before the sheet is saved.
+  const saveCarry = async () => {
+    if (!carry) return
+    const previous = carry.previousDate
+    const count = carry.items.length
+    const items = carry.items
+      .map((item) => ({
+        rollNo: item.rollNo,
+        extraReason: String(carryNotes[item.rollNo] || '').trim(),
+      }))
+      .filter((item) => item.extraReason)
+
+    setCarryBusy(true)
+    setError('')
+    try {
+      if (items.length) await api.dataEntryCarryOver({ date, items })
+      setCarry(null)
+      setCarryNotes({})
+      await refresh()
+      setNotice(
+        `${count} exit restriction${count === 1 ? '' : 's'} carried over from ${prettyDate(previous)}.`
+      )
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setCarryBusy(false)
     }
   }
 
@@ -412,10 +465,24 @@ export default function DataEntry({ date }) {
     return !query || student.rollNo.toLowerCase().includes(query) || student.name.toLowerCase().includes(query)
   })
 
+  // The day's sheet has to be finished before the deadline; the clock comes
+  // from the school's time zone, not the browser's.
+  const isToday = date === istToday()
+  const minutesLeft = toMinutes(ENTRY_DEADLINE) - toMinutes(istClockNow())
+  const deadlinePassed = isToday && minutesLeft < 0
+  const deadline = !isToday
+    ? 'Every section’s data must be entered before 10:30 am on the day itself.'
+    : deadlinePassed
+      ? 'The 10:30 am deadline has passed. Entries saved now are marked late.'
+      : `Every section’s data must be entered before 10:30 am today · ${minutesLeft} minute${minutesLeft === 1 ? '' : 's'} left.`
+
   return (
     <div className="de-wrap">
       {notice ? <div className="de-notice">{notice}</div> : null}
       {error ? <div className="banner">{error}</div> : null}
+      <p className={`de-deadline${deadlinePassed ? ' is-late' : ''}`} role="status">
+        {deadline}
+      </p>
 
       <div className="de-sheet">
         {!activeNcSection ? <div className="de-tabs" role="tablist" aria-label="Workbook sheets">
@@ -449,7 +516,6 @@ export default function DataEntry({ date }) {
             'RN',
             'NAME',
             'REASON',
-            { key: 'status', label: 'Status' },
             { key: 'del', label: '' },
           ]}
           toolbar={
@@ -462,7 +528,7 @@ export default function DataEntry({ date }) {
         >
           {exitRows.length === 0 ? (
             <tr>
-              <td className="xls-empty" colSpan={7}>
+              <td className="xls-empty" colSpan={6}>
                 No exit restrictions on this date. Use “Add row” to type one.
               </td>
             </tr>
@@ -488,19 +554,6 @@ export default function DataEntry({ date }) {
                     placeholder="Crossed 3 NC's 16/11"
                     onChange={(event) => patch(setExitRows, index, { reason: event.target.value })}
                   />
-                </td>
-                <td>
-                  <select
-                    className={`de-input is-status st-${row.status}`}
-                    value={row.status}
-                    onChange={(event) => patch(setExitRows, index, { status: event.target.value })}
-                  >
-                    {STATUSES.map((status) => (
-                      <option key={status.id} value={status.id}>
-                        {status.label}
-                      </option>
-                    ))}
-                  </select>
                 </td>
                 <td className="xls-actions">
                   <button
@@ -803,6 +856,84 @@ export default function DataEntry({ date }) {
           >
             {busy === 'nc' ? 'Saving…' : 'Save student NCs'}
           </button>
+        </div>
+      ) : null}
+
+      {carry ? (
+        <div className="de-modal" role="presentation" onClick={() => setCarry(null)}>
+          <div
+            className="de-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Exit restrictions carried over"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="de-dialog-head">
+              <h3>Carried over from {prettyDate(carry.previousDate)}</h3>
+              <button
+                type="button"
+                className="de-dialog-close"
+                aria-label="Close"
+                onClick={() => setCarry(null)}
+              >
+                ✕
+              </button>
+            </div>
+            <p className="de-dialog-sub">
+              {carry.items.length} {carry.items.length === 1 ? 'student was' : 'students were'} still
+              on an exit restriction on {prettyDate(carry.previousDate)}, so{' '}
+              {carry.items.length === 1 ? 'the row is' : 'the rows are'} already on today's sheet.
+              Add another reason below if there is more to flag.
+            </p>
+            <ul className="de-repeat-list">
+              {carry.items.map((item) => (
+                <li key={item.rollNo}>
+                  <strong>{item.name}</strong>
+                  <span className="de-repeat-meta">
+                    {item.rollNo} · {item.classLabel} ·{' '}
+                    {item.status === 'acknowledged'
+                      ? 'Acknowledged by the teacher'
+                      : item.status === 'absent'
+                        ? 'Absent'
+                        : item.status === 'excused'
+                          ? 'Excused'
+                          : 'Pending'}
+                    {item.extraClass
+                      ? ` · Extra class: ${item.extraClass === 'attended' ? 'turned up' : 'did not turn up'}`
+                      : ''}
+                  </span>
+                  <span className="de-repeat-meta">Yesterday's reason: {item.reason}</span>
+                  <input
+                    className="de-input"
+                    value={carryNotes[item.rollNo] || ''}
+                    placeholder="Add another reason"
+                    aria-label={`Add another reason for ${item.name}`}
+                    onChange={(event) =>
+                      setCarryNotes((current) => ({ ...current, [item.rollNo]: event.target.value }))
+                    }
+                  />
+                </li>
+              ))}
+            </ul>
+            <div className="de-dialog-actions">
+              <button
+                type="button"
+                className="de-btn is-primary"
+                disabled={carryBusy}
+                onClick={saveCarry}
+              >
+                {carryBusy ? 'Saving…' : 'Add to today'}
+              </button>
+              <button
+                type="button"
+                className="de-btn"
+                disabled={carryBusy}
+                onClick={() => setCarry(null)}
+              >
+                Close
+              </button>
+            </div>
+          </div>
         </div>
       ) : null}
 

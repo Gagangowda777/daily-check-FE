@@ -6,6 +6,7 @@ import GateDashboard from './pages/GateDashboard.jsx'
 import LeaderDashboard from './pages/LeaderDashboard.jsx'
 import TransportDashboard from './pages/TransportDashboard.jsx'
 import SuperAdminDashboard from './pages/SuperAdminDashboard.jsx'
+import DisciplinaryDashboard from './pages/DisciplinaryDashboard.jsx'
 import { api } from './lib/api.js'
 import { navigate, useRoute } from './lib/router.js'
 import './App.css'
@@ -25,6 +26,7 @@ const HOME = {
   leader: 'leader/overview',
   transport: 'transport/routes',
   gate: 'gate/check',
+  disciplinary: 'disciplinary/extra-class',
 }
 
 const readSession = () => {
@@ -44,6 +46,7 @@ const TITLES = {
   transport: 'Daily Check · Transport',
   leader: 'Daily Check · Class Leader',
   gate: 'Daily Check · Gate & Security',
+  disciplinary: 'Daily Check · Disciplinary In-Charge',
 }
 
 export default function App() {
@@ -107,6 +110,10 @@ export default function App() {
 
   if (session.role === 'gate') {
     return <GateDashboard session={session} route={route} onSignOut={signOut} />
+  }
+
+  if (session.role === 'disciplinary') {
+    return <DisciplinaryDashboard session={session} route={route} onSignOut={signOut} />
   }
 
   return <Dashboard session={session} route={route} onSignOut={signOut} />

@@ -6,6 +6,7 @@ import SuperAdminReview from './superadmin/SuperAdminReview.jsx'
 import ChatInbox from '../components/ChatInbox.jsx'
 import InboxHub from '../components/InboxHub.jsx'
 import TransportRouteManagement from '../components/TransportRouteManagement.jsx'
+import ExtraClassReport from '../components/ExtraClassReport.jsx'
 import ArchiveGallery from '../components/ArchiveGallery.jsx'
 import AnnouncementBoard from '../components/AnnouncementBoard.jsx'
 import InfoTip from '../components/InfoTip.jsx'
@@ -20,6 +21,11 @@ const NAV = [
     label: 'Transport management',
     href: routeHref('superadmin/transport'),
   },
+  {
+    id: 'extra-report',
+    label: 'Extra class report',
+    href: routeHref('superadmin/extra-report'),
+  },
   { id: 'inbox', label: 'Inbox', href: routeHref('superadmin/inbox') },
 ]
 
@@ -32,6 +38,11 @@ const PAGE_META = {
   transport: {
     title: 'Transport management',
     subtitle: 'Bus routes, late cut-offs and student route assignments',
+  },
+  'extra-report': {
+    title: 'Extra class report',
+    subtitle:
+      'Students whose exit restriction the class teacher acknowledged, and how often they served the extra class',
   },
   broadcast: { title: 'Broadcast', subtitle: 'Snapshots saved automatically before the 30-day delete' },
   announcement: { title: 'Announcement', subtitle: 'Announcements for the school' },
@@ -97,6 +108,7 @@ export default function SuperAdminDashboard({ session, route, onSignOut }) {
       page !== 'broadcast' &&
       page !== 'announcement' &&
       page !== 'inbox' &&
+      page !== 'extra-report' &&
       page !== 'transport' ? (
         <section className="control-bar">
           <div className="control-row">
@@ -158,6 +170,8 @@ export default function SuperAdminDashboard({ session, route, onSignOut }) {
           <SuperAdminReview grade={review.grade} section={review.section} date={reviewDate} />
         ) : page === 'transport' ? (
           <TransportRouteManagement />
+        ) : page === 'extra-report' ? (
+          <ExtraClassReport />
         ) : page === 'inbox' ? (
           <InboxHub readTracking canPostAnnouncement>
             <ChatInbox role="superadmin" />
