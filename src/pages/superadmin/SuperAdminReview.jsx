@@ -148,7 +148,7 @@ export default function SuperAdminReview({ grade, section, date }) {
           </p>
         </div>
         <span className={`xls-badge ${approved ? 'is-ok' : 'is-pending'}`}>
-          {approved ? 'Approved' : 'Pending admin'}
+          {approved ? 'Approved' : row.ready ? 'Completed · ready for review' : 'Pending'}
         </span>
       </div>
 
@@ -247,7 +247,7 @@ export default function SuperAdminReview({ grade, section, date }) {
         <div className="t-card-head">
           <h2>Final approval</h2>
           <span className={`t-count${approved ? ' is-ok' : row.ready ? ' is-alert' : ''}`.trim()}>
-            {approved ? 'Signed off' : 'Pending admin'}
+            {approved ? 'Signed off' : row.ready ? 'Completed · ready for review' : 'Pending'}
           </span>
         </div>
         <div className="t-body">
@@ -346,7 +346,11 @@ export default function SuperAdminReview({ grade, section, date }) {
                   className="tap is-good"
                   disabled={!row.ready || busy || (row.ncCount !== null && reduceTotal > row.ncCount)}
                   title={
-                    row.ready ? 'Give final approval' : 'Nothing was uploaded for this section'
+                    row.ready
+                      ? 'Give final approval'
+                      : row.rowCount === 0
+                        ? 'Nothing was uploaded for this section'
+                        : 'The class teacher still has rows pending'
                   }
                   onClick={approve}
                 >
@@ -356,7 +360,9 @@ export default function SuperAdminReview({ grade, section, date }) {
 
               {!row.ready ? (
                 <p className="t-row-sub">
-                  The coordinator has not uploaded anything for this section yet.
+                  {row.rowCount === 0
+                    ? 'The coordinator has not uploaded anything for this section yet.'
+                    : `${row.pendingRows} row${row.pendingRows === 1 ? '' : 's'} still with the class teacher. The section is ready for review once every row has a status.`}
                 </p>
               ) : null}
             </>

@@ -213,7 +213,9 @@ export default function SuperAdminApprovals({ date, query = '', grade = 'ALL' })
               </td>
               <td>
                 {row.teacherAcknowledged ? (
-                  <span className="xls-badge is-ack">yes · {row.acknowledgedAt}</span>
+                  <span className="xls-badge is-ack">
+                    yes{row.acknowledgedAt ? ` · ${row.acknowledgedAt}` : ''}
+                  </span>
                 ) : (
                   <span className="xls-badge is-neutral">Not yet</span>
                 )}
@@ -233,8 +235,17 @@ export default function SuperAdminApprovals({ date, query = '', grade = 'ALL' })
               </td>
               <td>
                 <span className={`xls-badge ${STATUS_TONE[row.finalStatus] || ''}`.trim()}>
-                  {row.finalStatus === 'pending' ? 'Pending admin' : row.finalStatus}
+                  {row.finalStatus === 'approved'
+                    ? 'Approved'
+                    : row.ready
+                      ? 'Completed · ready for review'
+                      : 'Pending'}
                 </span>
+                {row.finalStatus !== 'approved' && row.pendingRows ? (
+                  <span className="xls-sub-text">
+                    {row.pendingRows} row{row.pendingRows === 1 ? '' : 's'} with the class teacher
+                  </span>
+                ) : null}
                 {row.finalStatus === 'approved' ? (
                   <span className="xls-sub-text">
                     {row.finalAt} · {row.finalBy}
