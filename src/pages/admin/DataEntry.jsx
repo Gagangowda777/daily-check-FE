@@ -205,9 +205,10 @@ export default function DataEntry({ date }) {
       setActiveNcSection(null)
       setNotice('')
       setError('')
-      // Only a fresh day load opens the pop-up; a save refresh must not.
+      // Every fresh load of the day opens the pop-up, not only the load that
+      // carried the rows over; a save refresh must not.
       setCarry(carried?.items?.length ? carried : null)
-      setCarryOpen(Boolean(carried?.added))
+      setCarryOpen(Boolean(carried?.items?.length))
       setCarryNotes({})
       setCarryPicks({})
     }
