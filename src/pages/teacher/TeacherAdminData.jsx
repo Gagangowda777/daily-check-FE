@@ -32,11 +32,6 @@ export default function TeacherAdminData({ data, grade, section, date, busy, run
   const rows = admin.rows || []
   const [typeFilter, setTypeFilter] = useState('exit')
   const shown = rows.filter((row) => row.type === typeFilter)
-  // The announcement covers the exact upload; a later admin edit needs a
-  // fresh announcement and acknowledgement.
-  const announced = Boolean(admin.announcedAt) && (admin.announcedCount || 0) === rows.length
-  const acknowledged =
-    announced && Boolean(admin.acknowledgedAt) && (admin.acknowledgedCount || 0) === rows.length
 
   // One status, one request: the teacher picks from the dropdown and the row
   // is updated without asking for a reason, approver or note.
@@ -69,67 +64,6 @@ export default function TeacherAdminData({ data, grade, section, date, busy, run
 
   return (
     <div className="t-stack">
-      <section className="t-card">
-        <div className="t-card-head">
-          <h2>Admin upload for {data.label}</h2>
-          <span
-            className={`t-count${acknowledged ? ' is-ok' : announced ? ' is-alert' : ''}`}
-          >
-            {acknowledged ? 'Acknowledged' : announced ? 'Announced' : `${rows.length} to announce`}
-          </span>
-        </div>
-        <div className="t-body">
-          <p className="t-row-sub">
-            Announce the uploaded rows to the class first, then acknowledge that you have
-            received and read them out.
-          </p>
-          <div className="t-actions">
-            <button
-              type="button"
-              className="tap"
-              disabled={rows.length === 0 || announced || busy === 'admin-announce'}
-              onClick={() =>
-                run(
-                  'admin-announce',
-                  () => api.teacherAnnounceAdmin({ grade, section, date }),
-                  'Announced to the class.'
-                )
-              }
-            >
-              {busy === 'admin-announce' ? 'Saving…' : '1. Announce in class'}
-            </button>
-            <button
-              type="button"
-              className="tap is-good"
-              disabled={!announced || acknowledged || busy === 'admin-ack'}
-              title={announced ? 'Acknowledge the upload' : 'Announce it in class first'}
-              onClick={() =>
-                run(
-                  'admin-ack',
-                  () => api.teacherAckAdmin({ grade, section, date }),
-                  'Admin upload acknowledged.'
-                )
-              }
-            >
-              {busy === 'admin-ack' ? 'Saving…' : '2. Acknowledge upload'}
-            </button>
-          </div>
-          <p className="t-row-sub">
-            {announced
-              ? `Announced at ${admin.announcedAt}${admin.announcedBy ? ` by ${admin.announcedBy}` : ''}.`
-              : admin.announcedAt
-                ? 'The admin upload changed since you announced it. Announce the new rows again.'
-                : 'Not announced yet.'}
-            {acknowledged
-              ? ` Acknowledged at ${admin.acknowledgedAt}${admin.acknowledgedBy ? ` by ${admin.acknowledgedBy}` : ''}.`
-              : ''}
-          </p>
-          {rows.length === 0 ? (
-            <p className="t-row-sub">The admin has not uploaded any rows for this section on this date.</p>
-          ) : null}
-        </div>
-      </section>
-
       <ExcelSheet
         title="Uploaded rows"
         meta={`${shown.length} of ${rows.length} row${rows.length === 1 ? '' : 's'}`}
