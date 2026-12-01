@@ -291,8 +291,10 @@
     text-align: center;
   }
 
-  /* The serial number is redundant on a phone and costs room for names. */
-  .xls-table:has(td.xls-actions) td:first-child,
+  /* The serial number is redundant on a phone and costs room for names. Only a
+     data row's first cell is hidden; a single-cell form row underneath one
+     (the late + NC form) must keep showing. */
+  .xls-table:has(td.xls-actions) .xls-row td:first-child,
   .xls-table:has(td.xls-actions) th:first-child {
     display: none;
   }

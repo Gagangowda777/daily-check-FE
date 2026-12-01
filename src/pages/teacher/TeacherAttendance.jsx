@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { api } from '../../lib/api.js'
 import { ExcelSheet } from '../../components/ExcelSheet.jsx'
 import { cap } from '../../lib/text.js'
@@ -82,7 +82,8 @@ export default function TeacherAttendance({ data, grade, section, date, busy, ru
         rows.map((row, index) => {
           const rowBusy = busy === `att-${row.rollNo}`
           return (
-            <tr key={row.rollNo} className="xls-row">
+            <Fragment key={row.rollNo}>
+            <tr className="xls-row">
               <td className="xls-no">{index + 1}</td>
               <td className="xls-time">{row.rollNo}</td>
               <td className="xls-name">{row.name}</td>
@@ -138,6 +139,47 @@ export default function TeacherAttendance({ data, grade, section, date, busy, ru
                 </div>
               </td>
             </tr>
+
+            {/* The NC form opens under the student it belongs to, so it is
+                never pushed below the rest of a long section. */}
+            {ncFor === row.rollNo ? (
+              <tr className="xls-sub">
+                <td colSpan={6}>
+                  <div className="t-inline">
+                    <span className="t-row-sub">NC for {ncFor}</span>
+                    <input
+                      className="form-input nc-input"
+                      type="number"
+                      min="1"
+                      max="99"
+                      step="1"
+                      aria-label="Number of NCs"
+                      title="Number of NCs"
+                      value={ncQty}
+                      onChange={(event) => setNcQty(event.target.value)}
+                    />
+                    <input
+                      className="form-input"
+                      value={ncReason}
+                      placeholder="Reason for the NC, e.g. late by 20 minutes without note"
+                      onChange={(event) => setNcReason(event.target.value)}
+                    />
+                    <button
+                      type="button"
+                      className="tap"
+                      disabled={busy === `att-${ncFor}`}
+                      onClick={() => saveNc(ncFor)}
+                    >
+                      Save late + NC
+                    </button>
+                    <button type="button" className="tap is-quiet" onClick={() => setNcFor(null)}>
+                      Cancel
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ) : null}
+            </Fragment>
           )
         })
       )}
@@ -150,43 +192,6 @@ export default function TeacherAttendance({ data, grade, section, date, busy, ru
         </tr>
       ) : null}
 
-      {ncFor ? (
-        <tr className="xls-sub">
-          <td colSpan={6}>
-            <div className="t-inline">
-              <span className="t-row-sub">NC for {ncFor}</span>
-              <input
-                className="form-input nc-input"
-                type="number"
-                min="1"
-                max="99"
-                step="1"
-                aria-label="Number of NCs"
-                title="Number of NCs"
-                value={ncQty}
-                onChange={(event) => setNcQty(event.target.value)}
-              />
-              <input
-                className="form-input"
-                value={ncReason}
-                placeholder="Reason for the NC, e.g. late by 20 minutes without note"
-                onChange={(event) => setNcReason(event.target.value)}
-              />
-              <button
-                type="button"
-                className="tap"
-                disabled={busy === `att-${ncFor}`}
-                onClick={() => saveNc(ncFor)}
-              >
-                Save late + NC
-              </button>
-              <button type="button" className="tap is-quiet" onClick={() => setNcFor(null)}>
-                Cancel
-              </button>
-            </div>
-          </td>
-        </tr>
-      ) : null}
     </ExcelSheet>
   )
 }
