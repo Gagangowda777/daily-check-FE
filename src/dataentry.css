@@ -523,6 +523,20 @@
   color: #64748b;
 }
 
+/* A student who is not on today's sheet yet is ticked to be added. */
+.de-repeat-pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.de-repeat-pick input {
+  width: 15px;
+  height: 15px;
+  accent-color: #2563eb;
+}
+
 .de-dialog-actions {
   display: flex;
   justify-content: flex-end;

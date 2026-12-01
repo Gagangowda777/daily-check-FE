@@ -109,6 +109,8 @@ export default function DataEntry({ date }) {
   const [carry, setCarry] = useState(null)
   const [carryOpen, setCarryOpen] = useState(false)
   const [carryNotes, setCarryNotes] = useState({})
+  // Yesterday's students ticked in the pop-up to be put on today's sheet.
+  const [carryPicks, setCarryPicks] = useState({})
   const [carryBusy, setCarryBusy] = useState(false)
   const skipDirty = useRef(true)
   const freshRolls = useRef({ exit: [], entry: [] })
@@ -207,6 +209,7 @@ export default function DataEntry({ date }) {
       setCarry(carried?.items?.length ? carried : null)
       setCarryOpen(Boolean(carried?.added))
       setCarryNotes({})
+      setCarryPicks({})
     }
     await loadTransport()
   }
@@ -234,6 +237,14 @@ export default function DataEntry({ date }) {
   }
 
   const loading = loadedKey !== date
+
+  // The pop-up's bookkeeping: who is still missing from today's sheet, who is
+  // ticked, and whose extra reason has something typed in it.
+  const missingItems = carry ? carry.items.filter((item) => !item.onTodaySheet) : []
+  const pickedCount = missingItems.filter((item) => carryPicks[item.rollNo]).length
+  const notedCount = carry
+    ? carry.items.filter((item) => String(carryNotes[item.rollNo] || '').trim()).length
+    : 0
 
   // ---- shared row helpers ------------------------------------------------
 
@@ -439,29 +450,35 @@ export default function DataEntry({ date }) {
     }
   }
 
-  // The pop-up explains why each student is on today's sheet again and lets the
-  // coordinator add another reason before the sheet is saved.
+  // The pop-up lists everyone who missed yesterday's extra class. Students not
+  // yet on today's sheet are ticked to add them, and a student already on it
+  // can take another reason.
   const saveCarry = async () => {
     if (!carry) return
-    const previous = carry.previousDate
-    const count = carry.items.length
     const items = carry.items
       .map((item) => ({
         rollNo: item.rollNo,
         extraReason: String(carryNotes[item.rollNo] || '').trim(),
+        add: !item.onTodaySheet && Boolean(carryPicks[item.rollNo]),
       }))
-      .filter((item) => item.extraReason)
+      .filter((item) => item.add || item.extraReason)
+    if (items.length === 0) return
+
+    const added = items.filter((item) => item.add).length
+    const noted = items.filter((item) => item.extraReason).length
 
     setCarryBusy(true)
     setError('')
     try {
-      if (items.length) await api.dataEntryCarryOver({ date, items })
+      await api.dataEntryCarryOver({ date, items })
       setCarryOpen(false)
       setCarryNotes({})
+      setCarryPicks({})
       await refresh()
-      setNotice(
-        `${count} exit restriction${count === 1 ? '' : 's'} carried over from ${prettyDate(previous)}.`
-      )
+      const parts = []
+      if (added) parts.push(`${added} row${added === 1 ? '' : 's'} added to today's sheet`)
+      if (noted) parts.push(`${noted} reason${noted === 1 ? '' : 's'} saved`)
+      setNotice(`${parts.join(' · ')}.`)
     } catch (err) {
       setError(err.message)
     } finally {
@@ -1037,11 +1054,11 @@ export default function DataEntry({ date }) {
             className="de-dialog"
             role="dialog"
             aria-modal="true"
-            aria-label="Exit restrictions carried over"
+            aria-label="Yesterday's missed ER"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="de-dialog-head">
-              <h3>Carried over from {prettyDate(carry.previousDate)}</h3>
+              <h3>Missed ER on {prettyDate(carry.previousDate)}</h3>
               <button
                 type="button"
                 className="de-dialog-close"
@@ -1053,14 +1070,51 @@ export default function DataEntry({ date }) {
             </div>
             <p className="de-dialog-sub">
               {carry.items.length} {carry.items.length === 1 ? 'student was' : 'students were'} still
-              on an exit restriction on {prettyDate(carry.previousDate)}, so{' '}
-              {carry.items.length === 1 ? 'the row is' : 'the rows are'} already on today's sheet.
-              Add another reason below if there is more to flag.
+              on an exit restriction on {prettyDate(carry.previousDate)}. Tick the ones to put on
+              today's sheet; a student already on it can take another reason instead.
             </p>
+            <div className="de-dialog-actions">
+              <button
+                type="button"
+                className="de-btn"
+                disabled={carryBusy || missingItems.length === 0}
+                onClick={() =>
+                  setCarryPicks(
+                    Object.fromEntries(missingItems.map((item) => [item.rollNo, true]))
+                  )
+                }
+              >
+                Select all {missingItems.length ? `(${missingItems.length})` : ''}
+              </button>
+              <button
+                type="button"
+                className="de-btn"
+                disabled={carryBusy || pickedCount === 0}
+                onClick={() => setCarryPicks({})}
+              >
+                Clear
+              </button>
+            </div>
             <ul className="de-repeat-list">
               {carry.items.map((item) => (
                 <li key={item.rollNo}>
-                  <strong>{item.name}</strong>
+                  {item.onTodaySheet ? (
+                    <strong>{item.name}</strong>
+                  ) : (
+                    <label className="de-repeat-pick">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(carryPicks[item.rollNo])}
+                        onChange={(event) =>
+                          setCarryPicks((current) => ({
+                            ...current,
+                            [item.rollNo]: event.target.checked,
+                          }))
+                        }
+                      />
+                      <strong>{item.name}</strong>
+                    </label>
+                  )}
                   <span className="de-repeat-meta">
                     {item.rollNo} · {item.classLabel} ·{' '}
                     {item.status === 'acknowledged'
@@ -1073,17 +1127,20 @@ export default function DataEntry({ date }) {
                     {item.extraClass
                       ? ` · Extra class: ${item.extraClass === 'attended' ? 'turned up' : 'did not turn up'}`
                       : ''}
+                    {item.onTodaySheet ? ' · Already on today’s sheet' : ''}
                   </span>
                   <span className="de-repeat-meta">Yesterday's reason: {item.reason}</span>
-                  <input
-                    className="de-input"
-                    value={carryNotes[item.rollNo] || ''}
-                    placeholder="Add another reason"
-                    aria-label={`Add another reason for ${item.name}`}
-                    onChange={(event) =>
-                      setCarryNotes((current) => ({ ...current, [item.rollNo]: event.target.value }))
-                    }
-                  />
+                  {item.onTodaySheet ? (
+                    <input
+                      className="de-input"
+                      value={carryNotes[item.rollNo] || ''}
+                      placeholder="Add another reason"
+                      aria-label={`Add another reason for ${item.name}`}
+                      onChange={(event) =>
+                        setCarryNotes((current) => ({ ...current, [item.rollNo]: event.target.value }))
+                      }
+                    />
+                  ) : null}
                 </li>
               ))}
             </ul>
@@ -1091,10 +1148,14 @@ export default function DataEntry({ date }) {
               <button
                 type="button"
                 className="de-btn is-primary"
-                disabled={carryBusy}
+                disabled={carryBusy || (pickedCount === 0 && notedCount === 0)}
                 onClick={saveCarry}
               >
-                {carryBusy ? 'Saving…' : 'Add to today'}
+                {carryBusy
+                  ? 'Saving…'
+                  : pickedCount
+                    ? `Add ${pickedCount} to today${notedCount ? ' + save reasons' : ''}`
+                    : 'Save reasons'}
               </button>
               <button
                 type="button"
