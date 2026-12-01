@@ -104,8 +104,10 @@ export default function DataEntry({ date }) {
   // A roll number typed twice on the same sheet asks before it is kept.
   const [duplicate, setDuplicate] = useState(null)
   // Exit restrictions carried over from the previous school day, and the extra
-  // reason the coordinator types for each one.
+  // reason the coordinator types for each one. Closing the pop-up only hides it;
+  // the list stays behind a button on the exit sheet for the rest of the day.
   const [carry, setCarry] = useState(null)
+  const [carryOpen, setCarryOpen] = useState(false)
   const [carryNotes, setCarryNotes] = useState({})
   const [carryBusy, setCarryBusy] = useState(false)
   const skipDirty = useRef(true)
@@ -202,7 +204,8 @@ export default function DataEntry({ date }) {
       setNotice('')
       setError('')
       // Only a fresh day load opens the pop-up; a save refresh must not.
-      setCarry(carried?.added ? carried : null)
+      setCarry(carried?.items?.length ? carried : null)
+      setCarryOpen(Boolean(carried?.added))
       setCarryNotes({})
     }
     await loadTransport()
@@ -453,7 +456,7 @@ export default function DataEntry({ date }) {
     setError('')
     try {
       if (items.length) await api.dataEntryCarryOver({ date, items })
-      setCarry(null)
+      setCarryOpen(false)
       setCarryNotes({})
       await refresh()
       setNotice(
@@ -630,6 +633,16 @@ export default function DataEntry({ date }) {
           ]}
           toolbar={
             <div className="de-actions">
+              {carry ? (
+                <button
+                  type="button"
+                  className="de-btn"
+                  onClick={() => setCarryOpen(true)}
+                  title={`Students still on an exit restriction on ${prettyDate(carry.previousDate)}`}
+                >
+                  Yesterday’s missed ER · {carry.items.length}
+                </button>
+              ) : null}
               <button type="button" className="de-btn" onClick={() => setExitRows([emptyExit(), ...exitRows])}>
                 + Add row
               </button>
@@ -1018,8 +1031,8 @@ export default function DataEntry({ date }) {
         </div>
       ) : null}
 
-      {carry ? (
-        <div className="de-modal" role="presentation" onClick={() => setCarry(null)}>
+      {carry && carryOpen ? (
+        <div className="de-modal" role="presentation" onClick={() => setCarryOpen(false)}>
           <div
             className="de-dialog"
             role="dialog"
@@ -1033,7 +1046,7 @@ export default function DataEntry({ date }) {
                 type="button"
                 className="de-dialog-close"
                 aria-label="Close"
-                onClick={() => setCarry(null)}
+                onClick={() => setCarryOpen(false)}
               >
                 ✕
               </button>
@@ -1087,7 +1100,7 @@ export default function DataEntry({ date }) {
                 type="button"
                 className="de-btn"
                 disabled={carryBusy}
-                onClick={() => setCarry(null)}
+                onClick={() => setCarryOpen(false)}
               >
                 Close
               </button>
