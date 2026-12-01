@@ -55,16 +55,12 @@ export default function SuperAdminApprovals({ date, query = '', grade = 'ALL' })
   const summary = data?.summary || {
     total: 0,
     withUploads: 0,
-    awaitingTeacher: 0,
     ready: 0,
     approved: 0,
     ncDeducted: 0,
   }
   const matchesFocus = (row) => {
     if (focus === 'ready') return row.ready && row.finalStatus !== 'approved'
-    if (focus === 'awaiting') {
-      return row.rowCount > 0 && !row.teacherAcknowledged && row.finalStatus !== 'approved'
-    }
     if (focus === 'approved') return row.finalStatus === 'approved'
     if (focus === 'nc') return (row.ncDeducted || 0) > 0
     return true
@@ -130,18 +126,10 @@ export default function SuperAdminApprovals({ date, query = '', grade = 'ALL' })
         <Stat
           label="Ready for approval"
           value={loading ? '-' : summary.ready}
-          note="Teacher acknowledged"
+          note="Uploaded, not signed off"
           accent="ready"
           active={focus === 'ready'}
           onClick={() => setFocus(focus === 'ready' ? '' : 'ready')}
-        />
-        <Stat
-          label="Awaiting teacher"
-          value={loading ? '-' : summary.awaitingTeacher}
-          note="Not acknowledged yet"
-          accent="awaiting"
-          active={focus === 'awaiting'}
-          onClick={() => setFocus(focus === 'awaiting' ? '' : 'awaiting')}
         />
         <Stat
           label="Approved today"
@@ -212,9 +200,7 @@ export default function SuperAdminApprovals({ date, query = '', grade = 'ALL' })
           sections.map((row, index) => (
             <tr
               key={row.label}
-              className={`xls-row${
-                row.rowCount > 0 && !row.teacherAcknowledged ? ' is-muted' : ''
-              }${row.ready && row.finalStatus !== 'approved' ? ' is-ready' : ''}`}
+              className={`xls-row${row.ready && row.finalStatus !== 'approved' ? ' is-ready' : ''}`}
             >
               <td className="xls-no">{index + 1}</td>
               <td className="xls-route">{row.label}</td>

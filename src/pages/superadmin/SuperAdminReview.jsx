@@ -144,11 +144,11 @@ export default function SuperAdminReview({ grade, section, date }) {
             coordinator
             {row.teacherAcknowledged
               ? ` · acknowledged by ${row.acknowledgedBy || 'the class teacher'} at ${row.acknowledgedAt}`
-              : ' · Not acknowledged by the class teacher yet'}
+              : ''}
           </p>
         </div>
         <span className={`xls-badge ${approved ? 'is-ok' : 'is-pending'}`}>
-          {approved ? 'Approved' : row.ready ? 'Ready to approve' : 'Waiting for teacher'}
+          {approved ? 'Approved' : 'Pending admin'}
         </span>
       </div>
 
@@ -247,7 +247,7 @@ export default function SuperAdminReview({ grade, section, date }) {
         <div className="t-card-head">
           <h2>Final approval</h2>
           <span className={`t-count${approved ? ' is-ok' : row.ready ? ' is-alert' : ''}`.trim()}>
-            {approved ? 'Signed off' : row.ready ? 'Ready' : 'Waiting for teacher'}
+            {approved ? 'Signed off' : 'Pending admin'}
           </span>
         </div>
         <div className="t-body">
@@ -346,9 +346,7 @@ export default function SuperAdminReview({ grade, section, date }) {
                   className="tap is-good"
                   disabled={!row.ready || busy || (row.ncCount !== null && reduceTotal > row.ncCount)}
                   title={
-                    row.ready
-                      ? 'Give final approval'
-                      : 'Waiting for the class teacher to acknowledge the upload'
+                    row.ready ? 'Give final approval' : 'Nothing was uploaded for this section'
                   }
                   onClick={approve}
                 >
@@ -358,7 +356,7 @@ export default function SuperAdminReview({ grade, section, date }) {
 
               {!row.ready ? (
                 <p className="t-row-sub">
-                  The class teacher has not announced and acknowledged this upload yet.
+                  The coordinator has not uploaded anything for this section yet.
                 </p>
               ) : null}
             </>
