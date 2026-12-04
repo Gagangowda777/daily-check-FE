@@ -34,8 +34,14 @@ const toMinutes = (clock) => {
   return Number.isFinite(hours) && Number.isFinite(minutes) ? hours * 60 + minutes : null
 }
 
-const PU1_SECTIONS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'HA']
-const PU2_SECTIONS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N']
+const PU1_SECTIONS = [
+  'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P',
+  'SA', 'SB', 'SC', 'SD', 'SE', 'SF', 'HA',
+]
+const PU2_SECTIONS = [
+  'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N',
+  'SA', 'SB', 'SC', 'SD', 'SE', 'SF',
+]
 
 const classLabelOf = (grade, section) => `${grade === 'PU1' ? '11' : '12'}${section}`
 const prettyDate = (iso) => String(iso || '').split('-').reverse().join('/')
