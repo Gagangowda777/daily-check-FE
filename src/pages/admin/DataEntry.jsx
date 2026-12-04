@@ -95,6 +95,7 @@ export default function DataEntry({ date }) {
   const [ncReduceQty, setNcReduceQty] = useState({})
   const [ncReducing, setNcReducing] = useState('')
   const [uploadOpen, setUploadOpen] = useState(false)
+  const bulkSeq = useRef(0)
   const [buses, setBuses] = useState([])
   const [busTimes, setBusTimes] = useState({})
   const [busLoading, setBusLoading] = useState(false)
@@ -313,9 +314,9 @@ export default function DataEntry({ date }) {
 
   // ---- saves -------------------------------------------------------------
 
-  const saveRestrictions = async (sheet) => {
+  const saveRestrictions = async (sheet, override = null) => {
     const isExit = sheet === 'exit'
-    const list = isExit ? exitRows : entryRows
+    const list = override || (isExit ? exitRows : entryRows)
     const merged = new Map()
 
     // A student added twice with another reason is saved as one row with the
@@ -373,7 +374,7 @@ export default function DataEntry({ date }) {
 
     if (rows.length === 0 && removed[sheet].length === 0) {
       setError('Add at least one row to the sheet first.')
-      return
+      return false
     }
 
     const addedRolls = list
@@ -409,8 +410,10 @@ export default function DataEntry({ date }) {
         )
       }
       await refresh()
+      return true
     } catch (err) {
       setError(err.message)
+      return false
     } finally {
       setBusy('')
     }
@@ -435,12 +438,12 @@ export default function DataEntry({ date }) {
     })
   }
 
-  const saveNc = async () => {
+  const saveNc = async (values = ncValues) => {
     const rows = [
       ...PU1_SECTIONS.map((section) => ({ grade: 'PU1', section })),
       ...PU2_SECTIONS.map((section) => ({ grade: 'PU2', section })),
     ].map((row) => {
-      const value = ncValues[`${row.grade}:${row.section}`] || {}
+      const value = values[`${row.grade}:${row.section}`] || {}
       return {
         ...row,
         count: Number(value.count) || 0,
@@ -456,8 +459,10 @@ export default function DataEntry({ date }) {
       const res = await api.saveNcSheet({ date, rows })
       setNotice(`${res.saved} section row${res.saved === 1 ? '' : 's'} saved for ${prettyDate(date)}.`)
       await refresh()
+      return true
     } catch (err) {
       setError(err.message)
+      return false
     } finally {
       setBusy('')
     }
@@ -625,51 +630,60 @@ export default function DataEntry({ date }) {
 
   // A workbook fills the sheets as unsaved rows, so the coordinator reviews
   // them and presses each sheet's Save button exactly as for typed rows.
-  const applyBulkUpload = async (parsed) => {
+  const applyBulkUpload = async (parsed, saveNow = false) => {
     setUploadOpen(false)
     setError('')
     setNotice('')
     const parts = []
-
-    if (parsed.exit.length) {
-      const rows = parsed.exit.map((row) => ({
-        key: `bulk-${Date.now()}-${Math.random()}`,
+    // Row keys for the workbook's rows, so two uploads never share a key.
+    bulkSeq.current += 1
+    const stamp = bulkSeq.current
+    const nextExit = [
+      ...parsed.exit.map((row, index) => ({
+        key: `bulk-${stamp}-exit-${index}`,
         rollNo: row.rollNo,
         name: row.name || '',
         classLabel: row.classLabel || '',
         reason: row.reason || '',
         status: row.status || 'pending',
         saved: false,
-      }))
-      setExitRows((current) => [...rows, ...current])
-      parts.push(`${rows.length} exit row${rows.length === 1 ? '' : 's'}`)
+      })),
+      ...exitRows,
+    ]
+    const nextEntry = parsed.entry.length
+      ? [
+          ...parsed.entry.map((row, index) => ({
+            key: `bulk-${stamp}-entry-${index}`,
+            rollNo: row.rollNo,
+            name: row.name || '',
+            classLabel: row.classLabel || '',
+            subjects: row.subjects || '',
+            saved: false,
+          })),
+          ...entryRows,
+        ]
+      : entryRows
+    const nextNc = { ...ncValues }
+    for (const row of parsed.nc) {
+      nextNc[`${row.grade}:${row.section}`] = {
+        count: row.count ? String(row.count) : '',
+        students: row.students.join(', '),
+        updatedInNe: Boolean(row.updatedInNe),
+      }
+    }
+
+    if (parsed.exit.length) {
+      setExitRows(nextExit)
+      parts.push(`${parsed.exit.length} exit row${parsed.exit.length === 1 ? '' : 's'}`)
     }
 
     if (parsed.entry.length) {
-      const rows = parsed.entry.map((row) => ({
-        key: `bulk-${Date.now()}-${Math.random()}`,
-        rollNo: row.rollNo,
-        name: row.name || '',
-        classLabel: row.classLabel || '',
-        subjects: row.subjects || '',
-        saved: false,
-      }))
-      setEntryRows((current) => [...rows, ...current])
-      parts.push(`${rows.length} entry row${rows.length === 1 ? '' : 's'}`)
+      setEntryRows(nextEntry)
+      parts.push(`${parsed.entry.length} entry row${parsed.entry.length === 1 ? '' : 's'}`)
     }
 
     if (parsed.nc.length) {
-      setNcValues((current) => {
-        const next = { ...current }
-        for (const row of parsed.nc) {
-          next[`${row.grade}:${row.section}`] = {
-            count: row.count ? String(row.count) : '',
-            students: row.students.join(', '),
-            updatedInNe: Boolean(row.updatedInNe),
-          }
-        }
-        return next
-      })
+      setNcValues(nextNc)
       parts.push(`${parsed.nc.length} NC section${parsed.nc.length === 1 ? '' : 's'}`)
     }
 
@@ -693,6 +707,21 @@ export default function DataEntry({ date }) {
     if (parsed.exit.length) setTab('exit')
     else if (parsed.entry.length) setTab('entry')
     else if (parsed.nc.length) setTab('nc')
+
+    if (parsed.exit.length) setTab('exit')
+    else if (parsed.entry.length) setTab('entry')
+    else if (parsed.nc.length) setTab('nc')
+
+    if (saveNow && parts.length) {
+      // Each sheet is saved from the lists built above, because the sheet state
+      // has not been re-rendered yet.
+      if (parsed.exit.length) await saveRestrictions('exit', nextExit)
+      if (parsed.entry.length) await saveRestrictions('entry', nextEntry)
+      if (parsed.nc.length) await saveNc(nextNc)
+      setNotice(`Uploaded and saved ${parts.join(' · ')} for ${prettyDate(date)}.`)
+      setUploadOpen(false)
+      return
+    }
 
     setNotice(
       parts.length

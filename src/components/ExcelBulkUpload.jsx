@@ -18,16 +18,28 @@ const pick = (row, names) => {
   return ''
 }
 
+const ROLL_NAMES = ['roll no', 'rollno', 'roll number', 'rn', 'roll', 'usn', 'reg no', 'regno', 'reg']
+const NAME_NAMES = ['name', 'student name', 'student']
+const CLASS_NAMES = ['sec', 'class', 'section', 'std']
+const REASON_NAMES = ['reason', 'restriction reason', 'remarks', 'remark', 'cause', 'exit reason']
+const SUBJECT_NAMES = ['noc pending', 'pending subjects', 'subjects', 'noc', 'entry reason']
+
 const rollOf = (value) => String(value || '').trim().toUpperCase().replace(/\s+/g, '')
 
+// "11A", "11-A", "PU1 A" and the same split over two columns all resolve here.
 const classPartsOf = (value) => {
-  const text = String(value || '').trim().toUpperCase().replace(/\s+/g, '')
-  const match = text.match(/^(11|12)([A-Z]{1,2})$/)
+  const text = String(value || '')
+    .trim()
+    .toUpperCase()
+    .replace(/[\s\-_/]+/g, '')
+  const match = text.match(/^(?:PU)?(11|12)([A-Z]{1,2})$/) || text.match(/^(PU1|PU2)([A-Z]{1,2})$/)
   if (!match) return null
-  return { grade: match[1] === '11' ? 'PU1' : 'PU2', section: match[2] }
+  const grade = /^PU2$|^12$/.test(match[1]) ? 'PU2' : 'PU1'
+  return { grade, section: match[2] }
 }
 
-const truthy = (value) => ['yes', 'y', 'true', '1', 'cc', 'updated'].includes(String(value || '').trim().toLowerCase())
+const truthy = (value) =>
+  ['yes', 'y', 'true', '1', 'cc', 'updated'].includes(String(value || '').trim().toLowerCase())
 
 // A sheet is recognised by its name first, then by the columns it carries.
 const kindOf = (name, rows) => {
@@ -39,50 +51,56 @@ const kindOf = (name, rows) => {
 
   const columns = new Set(Object.keys(rows[0] || {}).map(norm))
   const has = (...names) => names.some((column) => columns.has(norm(column)))
-  if (has('route', 'bus route')) return 'bus'
-  if (has('nc count', 'students')) return 'nc'
-  if (has('noc pending', 'subjects', 'pending subjects')) return 'entry'
-  if (has('reason', 'restriction reason')) return 'exit'
+  if (has('route', 'bus route', 'bus')) return 'bus'
+  if (has('nc count', 'no of nc', 'students', 'nc')) return 'nc'
+  if (has('noc pending', 'subjects', 'pending subjects') || has(...SUBJECT_NAMES)) return 'entry'
+  if (has('reason', 'restriction reason', 'remarks') || has(...REASON_NAMES)) return 'exit'
   return null
 }
 
 const buildPreview = (data) => {
-  const result = { fileName: data.fileName, exit: [], entry: [], nc: [], bus: [] }
+  const result = { fileName: data.fileName, exit: [], entry: [], nc: [], bus: [], seen: [] }
 
   for (const name of data.sheetNames) {
     const rows = data.sheets[name] || []
+    const columns = data.columns?.[name] || Object.keys(rows[0] || {})
+    result.seen.push({ name, columns })
     if (rows.length === 0) continue
     const kind = kindOf(name, rows)
     if (!kind) continue
 
     for (const row of rows) {
       if (kind === 'exit') {
-        const rollNo = rollOf(pick(row, ['roll no', 'rollno', 'rn', 'roll']))
+        const rollNo = rollOf(pick(row, ROLL_NAMES))
         if (!rollNo) continue
         const status = pick(row, ['status']).toLowerCase()
         result.exit.push({
           rollNo,
-          name: pick(row, ['name', 'student name']),
-          classLabel: pick(row, ['sec', 'class', 'section']),
-          reason: pick(row, ['reason', 'restriction reason', 'remarks']),
+          name: pick(row, NAME_NAMES),
+          classLabel: pick(row, CLASS_NAMES),
+          reason: pick(row, REASON_NAMES),
           status: EXIT_STATUSES.includes(status) ? status : 'pending',
         })
       } else if (kind === 'entry') {
-        const rollNo = rollOf(pick(row, ['roll no', 'rollno', 'rn', 'roll']))
+        const rollNo = rollOf(pick(row, ROLL_NAMES))
         if (!rollNo) continue
         result.entry.push({
           rollNo,
-          name: pick(row, ['name', 'student name']),
-          classLabel: pick(row, ['class', 'sec', 'section']),
-          subjects: pick(row, ['noc pending', 'subjects', 'pending subjects', 'noc']),
+          name: pick(row, NAME_NAMES),
+          classLabel: pick(row, CLASS_NAMES),
+          subjects: pick(row, SUBJECT_NAMES),
         })
       } else if (kind === 'nc') {
-        const parts = classPartsOf(pick(row, ['section', 'sec', 'class']))
+        const parts =
+          classPartsOf(pick(row, CLASS_NAMES)) ||
+          classPartsOf(`${pick(row, ['grade'])}${pick(row, ['section', 'sec'])}`) ||
+          null
         if (!parts) continue
-        const rawStudents = pick(row, ['students', 'roll nos', 'roll numbers', 'rno'])
+        const rawStudents = pick(row, ['students', 'roll nos', 'roll numbers', 'student roll nos'])
         result.nc.push({
           ...parts,
-          count: Number(pick(row, ['nc count', 'count', 'nc'])) || 0,
+          count:
+            Number(pick(row, ['nc count', 'no of nc', 'count', 'nc'])) || 0,
           students: rawStudents
             .split(/[\s,;]+/)
             .map((entry) => rollOf(entry))
@@ -91,7 +109,7 @@ const buildPreview = (data) => {
         })
       } else if (kind === 'bus') {
         const route = pick(row, ['route', 'bus route', 'bus']).toUpperCase()
-        const arrivalTime = pick(row, ['arrival', 'arrival time', 'time'])
+        const arrivalTime = pick(row, ['arrival', 'arrival time', 'time', 'reached at'])
         if (!route || !arrivalTime) continue
         result.bus.push({ route, arrivalTime })
       }
@@ -128,8 +146,14 @@ export default function ExcelBulkUpload({ onClose, onLoad }) {
       const data = await parseExcelFile(file)
       const parsed = buildPreview(data)
       if (TOTAL_KEYS.every((key) => parsed[key].length === 0)) {
+        const seen = parsed.seen
+          .map(({ name, columns }) =>
+            columns.length ? `${name} (${columns.slice(0, 6).join(', ')})` : `${name} (empty)`
+          )
+          .join(' · ')
         throw new Error(
-          'No rows were found. Name the sheets Exit, Entry, CC NC and Bus, or keep a Roll No column.'
+          `No rows were found. Sheets in ${file.name}: ${seen || 'none'}. ` +
+            'Name a sheet Exit, Entry, CC NC or Bus, or keep a Roll No column.'
         )
       }
       setPreview(parsed)
@@ -158,7 +182,8 @@ export default function ExcelBulkUpload({ onClose, onLoad }) {
 
         <p className="de-dialog-sub">
           Pick the day’s workbook or a CSV. Its Exit, Entry, CC NC and Bus sheets fill the matching
-          tabs here; review them and press each sheet’s Save button to write the day.
+          tabs here; review them and press each sheet’s Save button to write the day. Heading rows
+          above a sheet’s column titles are skipped.
         </p>
 
         <div className="de-dialog-actions">
@@ -216,9 +241,18 @@ export default function ExcelBulkUpload({ onClose, onLoad }) {
                 type="button"
                 className="de-btn is-primary"
                 disabled={busy || total === 0}
-                onClick={() => onLoad(preview)}
+                onClick={() => onLoad(preview, true)}
+                title="Write every sheet of the day now"
               >
-                Load {total} row{total === 1 ? '' : 's'} into the sheets
+                Upload and save {total} row{total === 1 ? '' : 's'}
+              </button>
+              <button
+                type="button"
+                className="de-btn"
+                disabled={busy || total === 0}
+                onClick={() => onLoad(preview, false)}
+              >
+                Load into the sheets to review
               </button>
               <button type="button" className="de-btn" onClick={onClose}>
                 Cancel
