@@ -33,7 +33,7 @@ export default function TeacherNc({ data, grade, section, date, busy, run }) {
   return (
     <section className="t-card">
       <div className="t-card-head">
-        <h2>Students with an NC on this date</h2>
+        <h2>Students with an NC</h2>
         <span className={`t-count${ncStudents.length ? ' is-alert' : ' is-ok'}`}>
           {ncStudents.length}
         </span>
@@ -41,7 +41,7 @@ export default function TeacherNc({ data, grade, section, date, busy, run }) {
       <div className="t-body">
         {localError ? <p className="t-row-sub is-alert">{localError}</p> : null}
         {ncStudents.length === 0 ? (
-          <p className="t-row-sub">No student carries an NC on this date.</p>
+          <p className="t-row-sub">No student carries an NC.</p>
         ) : (
           <ul className="nc-students">
             {ncStudents.map((student) => {
