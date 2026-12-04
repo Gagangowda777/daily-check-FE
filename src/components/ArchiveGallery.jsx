@@ -6,9 +6,9 @@ import '../pages/admin/admintracking.css'
 import './archive.css'
 
 // The Excel-fed rows for a day are snapshotted to Cloudinary automatically
-// before they are deleted after 30 days. The Broadcast screen lists them in
-// the same sheet layout the announcement tab uses: a date bar, the summary
-// chips, the search field and the table.
+// before they are deleted after 30 days. That snapshot is the Excel archive
+// record and is not shown here: the Broadcast screen lists the archived dates
+// with their row counts, in the same sheet layout the announcement tab uses.
 //
 // A class leader also proves those purged days for their own class by hand:
 // the last column takes screenshots of the class record, several at a time.
@@ -191,7 +191,7 @@ export default function ArchiveGallery({ uploader = null }) {
             <tr>
               <th className="trk-sno-head">Sl.no</th>
               <th>Date</th>
-              <th>{myLabel ? 'Uploaded photo / Screenshot' : 'Uploaded photo'}</th>
+              <th>{myLabel ? 'Uploaded screenshot' : 'Archived rows'}</th>
             </tr>
           </thead>
           <tbody>
@@ -205,8 +205,8 @@ export default function ArchiveGallery({ uploader = null }) {
               <tr>
                 <td colSpan={3} className="trk-empty">
                   {state.rows.length === 0
-                    ? 'No broadcast snapshots yet. A day appears here once its Excel data is older than 30 days.'
-                    : 'No archived broadcast matches this date or search.'}
+                    ? 'No archived day yet. A day appears here once its Excel data is older than 30 days.'
+                    : 'No archived day matches this date or search.'}
                 </td>
               </tr>
             ) : (
@@ -240,16 +240,19 @@ export default function ArchiveGallery({ uploader = null }) {
                             </span>
                           ) : null}
                         </>
-                      ) : row.url ? (
-                        <a href={row.url} target="_blank" rel="noopener noreferrer">
-                          Open photo
-                        </a>
                       ) : myLabel ? (
-                        <span>No photo</span>
-                      ) : null}
+                        <span>No screenshot</span>
+                      ) : (
+                        <span>
+                          {row.rows
+                            ? `${row.rows} row${row.rows === 1 ? '' : 's'} archived on this day`
+                            : 'No rows were archived for this day'}
+                        </span>
+                      )}
 
-                      {/* Without an uploader the snapshot links above are the
-                          whole cell; the leader gets their own uploader. */}
+                      {/* The Excel day snapshot is kept as the archive record
+                          and no longer shown here; the leader's own proof
+                          screenshots sit above. */}
                       {myLabel ? (
                         <div className="trk-own">
                           <div className="trk-own-actions">
