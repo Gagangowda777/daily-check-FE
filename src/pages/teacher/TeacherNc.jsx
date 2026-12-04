@@ -4,7 +4,7 @@ import { api } from '../../lib/api.js'
 // The NC count and the NE update live on the overview card; this screen lists
 // the students who carry an NC on the chosen date, and lets the class teacher
 // forgive an NC without changing the attendance mark.
-export default function TeacherNc({ data, grade, section, date, busy, run, readOnly = false }) {
+export default function TeacherNc({ data, grade, section, date, busy, run }) {
   const [qty, setQty] = useState({})
   const [localError, setLocalError] = useState('')
 
@@ -54,7 +54,6 @@ export default function TeacherNc({ data, grade, section, date, busy, run, readO
                     {max === 1 ? '' : 's'} ·{' '}
                     {student.ncReason || 'Delayed arrival'}
                   </span>
-                  {readOnly ? null : (
                   <div className="nc-reduce">
                     <label className="t-row-sub" htmlFor={`nc-reduce-${student.rollNo}`}>
                       Reduce
@@ -86,7 +85,6 @@ export default function TeacherNc({ data, grade, section, date, busy, run, readO
                       {busy === `nc-${student.rollNo}` ? 'Reducing…' : 'Reduce NC'}
                     </button>
                   </div>
-                  )}
                 </li>
               )
             })}

@@ -53,35 +53,15 @@ export default function TeacherDashboard({ session, route, onSignOut }) {
   const [noticePage, setNoticePage] = useState('')
   const [busy, setBusy] = useState('')
 
-  // The teacher reads the whole school but marks only their own class, so the
-  // screen follows a picked class while every action stays on the session one.
-  const ownKey = `${grade}:${section}`
-  const ownLabel = session.sectionLabel || `${grade === 'PU1' ? '11' : '12'}${section}`
-  const [viewKey, setViewKey] = useState(ownKey)
-  const [classes, setClasses] = useState([])
-  const [viewGrade, viewSection] = viewKey.split(':')
-  const isOwnClass = viewKey === ownKey
-
-  useEffect(() => {
-    let alive = true
-    api
-      .teacherClasses()
-      .then((payload) => {
-        if (alive) setClasses(payload.classes || [])
-      })
-      .catch(() => {})
-    return () => {
-      alive = false
-    }
-  }, [])
-
-  const key = `${viewGrade}:${viewSection}:${date}:${version}`
+  // The dashboard is one class: the class teacher's own section, nothing
+  // else. The API scopes every read and write to that section too.
+  const key = `${grade}:${section}:${date}:${version}`
   const data = state.data
 
   useEffect(() => {
     let alive = true
     api
-      .teacherToday({ grade: viewGrade, section: viewSection, date })
+      .teacherToday({ grade, section, date })
       .then((payload) => {
         if (!alive) return
         setState({ key, data: payload })
@@ -93,7 +73,7 @@ export default function TeacherDashboard({ session, route, onSignOut }) {
     return () => {
       alive = false
     }
-  }, [viewGrade, viewSection, date, key])
+  }, [grade, section, date, key])
 
   // A result belongs to the section it was made in, so it is only shown on
   // that section instead of carrying the banner across the whole dashboard.
@@ -166,24 +146,6 @@ export default function TeacherDashboard({ session, route, onSignOut }) {
         {!['inbox', 'message', 'announcement'].includes(page) ? (
           <section className="control-bar">
             <div className="control-row">
-              <label className="class-field">
-                <span className="control-label">Class</span>
-                <select
-                  className="date-input"
-                  value={viewKey}
-                  aria-label="Class"
-                  onChange={(event) => setViewKey(event.target.value)}
-                >
-                  <option value={ownKey}>{`${ownLabel} · my class`}</option>
-                  {classes
-                    .filter((item) => `${item.grade}:${item.section}` !== ownKey)
-                    .map((item) => (
-                      <option key={`${item.grade}:${item.section}`} value={`${item.grade}:${item.section}`}>
-                        {`${item.label} · ${item.teacher}`}
-                      </option>
-                    ))}
-                </select>
-              </label>
               {DATE_PAGES.includes(page) ? (
                 <div className="date-field">
                   <input
@@ -204,9 +166,6 @@ export default function TeacherDashboard({ session, route, onSignOut }) {
                   </button>
                 </div>
               ) : null}
-              {isOwnClass ? null : (
-                <span className="control-label">View only · your own class can be marked</span>
-              )}
             </div>
           </section>
         ) : null}
@@ -220,34 +179,31 @@ export default function TeacherDashboard({ session, route, onSignOut }) {
         {page === 'attendance' ? (
           <TeacherAttendance
             data={data}
-            grade={viewGrade}
-            section={viewSection}
+            grade={grade}
+            section={section}
             date={date}
             busy={busy}
             run={run}
-            readOnly={!isOwnClass}
           />
         ) : page === 'admin-data' ? (
           <TeacherAdminData
             data={data}
-            grade={viewGrade}
-            section={viewSection}
+            grade={grade}
+            section={section}
             date={date}
             busy={busy}
             run={run}
-            readOnly={!isOwnClass}
           />
         ) : page === 'buses' ? (
           <TeacherBuses data={data} />
         ) : page === 'nc' ? (
           <TeacherNc
             data={data}
-            grade={viewGrade}
-            section={viewSection}
+            grade={grade}
+            section={section}
             date={date}
             busy={busy}
             run={run}
-            readOnly={!isOwnClass}
           />
         ) : page === 'inbox' || page === 'message' ? (
           <InboxHub readTracking showAnnouncement={false} showBroadcast={false}>

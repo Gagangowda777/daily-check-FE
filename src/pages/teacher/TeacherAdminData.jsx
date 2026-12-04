@@ -27,7 +27,7 @@ const TYPE_FILTERS = [
   { id: 'entry', label: 'Entry' },
 ]
 
-export default function TeacherAdminData({ data, grade, section, date, busy, run, readOnly = false }) {
+export default function TeacherAdminData({ data, grade, section, date, busy, run }) {
   const admin = data.adminData || { rows: [] }
   const rows = admin.rows || []
   const [typeFilter, setTypeFilter] = useState('exit')
@@ -67,11 +67,7 @@ export default function TeacherAdminData({ data, grade, section, date, busy, run
       <ExcelSheet
         title="Uploaded rows"
         meta={`${shown.length} of ${rows.length} row${rows.length === 1 ? '' : 's'}`}
-        note={
-          readOnly
-            ? 'Rows the coordinator uploaded for this class on this date. This class is read-only for you.'
-            : "Rows the coordinator uploaded for this date. Set each student's status from the dropdown."
-        }
+        note="Rows the coordinator uploaded for this date. Set each student's status from the dropdown."
         toolbar={
           <div className="pills" role="group" aria-label="Filter by restriction type">
             {TYPE_FILTERS.map((item) => (
@@ -126,7 +122,7 @@ export default function TeacherAdminData({ data, grade, section, date, busy, run
                     className={`t-status-select st-${current.replace(/\s+/g, '-')}`}
                     aria-label={`Status for ${row.name}`}
                     value={current}
-                    disabled={rowBusy || readOnly}
+                    disabled={rowBusy}
                     onChange={(event) => setStatus(row, event.target.value)}
                   >
                     {statusesFor(row.type).map((status) => (
