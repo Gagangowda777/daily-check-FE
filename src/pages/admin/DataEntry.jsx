@@ -245,8 +245,16 @@ export default function DataEntry({ date }) {
 
   // The pop-up's bookkeeping: who is still missing from today's sheet, who is
   // ticked, and whose extra reason has something typed in it.
-  const missingItems = carry ? carry.items.filter((item) => !item.onTodaySheet) : []
-  const pickedCount = missingItems.filter((item) => carryPicks[item.rollNo]).length
+  // Every student in the pop-up has a tick: a student already on today's sheet
+  // starts ticked (untick to take them off), one who is missing starts
+  // unticked (tick to put them on).
+  const isPicked = (item) => {
+    const pick = carryPicks[item.rollNo]
+    return pick === undefined ? item.onTodaySheet : pick
+  }
+  const toAdd = carry ? carry.items.filter((item) => !item.onTodaySheet && isPicked(item)) : []
+  const toRemove = carry ? carry.items.filter((item) => item.onTodaySheet && !isPicked(item)) : []
+  const pickedCount = toAdd.length
   const notedCount = carry
     ? carry.items.filter((item) => String(carryNotes[item.rollNo] || '').trim()).length
     : 0
@@ -464,12 +472,14 @@ export default function DataEntry({ date }) {
       .map((item) => ({
         rollNo: item.rollNo,
         extraReason: String(carryNotes[item.rollNo] || '').trim(),
-        add: !item.onTodaySheet && Boolean(carryPicks[item.rollNo]),
+        add: !item.onTodaySheet && isPicked(item),
+        remove: item.onTodaySheet && !isPicked(item),
       }))
-      .filter((item) => item.add || item.extraReason)
+      .filter((item) => item.add || item.remove || item.extraReason)
     if (items.length === 0) return
 
     const added = items.filter((item) => item.add).length
+    const dropped = items.filter((item) => item.remove).length
     const noted = items.filter((item) => item.extraReason).length
 
     setCarryBusy(true)
@@ -482,6 +492,7 @@ export default function DataEntry({ date }) {
       await refresh()
       const parts = []
       if (added) parts.push(`${added} row${added === 1 ? '' : 's'} added to today's sheet`)
+      if (dropped) parts.push(`${dropped} row${dropped === 1 ? '' : 's'} taken off today's sheet`)
       if (noted) parts.push(`${noted} reason${noted === 1 ? '' : 's'} saved`)
       setNotice(`${parts.join(' · ')}.`)
     } catch (err) {
@@ -1252,51 +1263,50 @@ export default function DataEntry({ date }) {
             </div>
             <p className="de-dialog-sub">
               {carry.items.length} {carry.items.length === 1 ? 'student was' : 'students were'} still
-              on an exit restriction on {prettyDate(carry.previousDate)}. Tick the ones to put on
-              today's sheet; a student already on it can take another reason instead.
+              on an exit restriction on {prettyDate(carry.previousDate)}. Tick the ones to keep on
+              today's sheet and untick the ones to take off; a student already on it can take
+              another reason instead.
             </p>
             <div className="de-dialog-actions">
               <button
                 type="button"
                 className="de-btn"
-                disabled={carryBusy || missingItems.length === 0}
+                disabled={carryBusy || carry.items.length === 0}
                 onClick={() =>
-                  setCarryPicks(
-                    Object.fromEntries(missingItems.map((item) => [item.rollNo, true]))
-                  )
+                  setCarryPicks(Object.fromEntries(carry.items.map((item) => [item.rollNo, true])))
                 }
               >
-                Select all {missingItems.length ? `(${missingItems.length})` : ''}
+                Select all {carry.items.length ? `(${carry.items.length})` : ''}
               </button>
               <button
                 type="button"
                 className="de-btn"
-                disabled={carryBusy || pickedCount === 0}
-                onClick={() => setCarryPicks({})}
+                disabled={carryBusy || carry.items.length === 0}
+                onClick={() =>
+                  setCarryPicks(Object.fromEntries(carry.items.map((item) => [item.rollNo, false])))
+                }
               >
                 Clear
               </button>
             </div>
             <ul className="de-repeat-list">
-              {carry.items.map((item) => (
+              {[...carry.items]
+                .sort((a, b) => Number(a.onTodaySheet) - Number(b.onTodaySheet))
+                .map((item) => (
                 <li key={item.rollNo}>
-                  {item.onTodaySheet ? (
+                  <label className="de-repeat-pick">
+                    <input
+                      type="checkbox"
+                      checked={isPicked(item)}
+                      onChange={(event) =>
+                        setCarryPicks((current) => ({
+                          ...current,
+                          [item.rollNo]: event.target.checked,
+                        }))
+                      }
+                    />
                     <strong>{item.name}</strong>
-                  ) : (
-                    <label className="de-repeat-pick">
-                      <input
-                        type="checkbox"
-                        checked={Boolean(carryPicks[item.rollNo])}
-                        onChange={(event) =>
-                          setCarryPicks((current) => ({
-                            ...current,
-                            [item.rollNo]: event.target.checked,
-                          }))
-                        }
-                      />
-                      <strong>{item.name}</strong>
-                    </label>
-                  )}
+                  </label>
                   <span className="de-repeat-meta">
                     {item.rollNo} · {item.classLabel} ·{' '}
                     {item.status === 'acknowledged'
@@ -1330,14 +1340,21 @@ export default function DataEntry({ date }) {
               <button
                 type="button"
                 className="de-btn is-primary"
-                disabled={carryBusy || (pickedCount === 0 && notedCount === 0)}
+                disabled={
+                  carryBusy ||
+                  (pickedCount === 0 && toRemove.length === 0 && notedCount === 0)
+                }
                 onClick={saveCarry}
               >
                 {carryBusy
                   ? 'Saving…'
-                  : pickedCount
-                    ? `Add ${pickedCount} to today${notedCount ? ' + save reasons' : ''}`
-                    : 'Save reasons'}
+                  : [
+                      pickedCount ? `Add ${pickedCount} to today` : '',
+                      toRemove.length ? `take ${toRemove.length} off` : '',
+                      notedCount ? 'save reasons' : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' + ') || 'Save changes'}
               </button>
               <button
                 type="button"
