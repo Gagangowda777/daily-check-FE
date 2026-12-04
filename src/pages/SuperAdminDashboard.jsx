@@ -6,6 +6,7 @@ import SuperAdminReview from './superadmin/SuperAdminReview.jsx'
 import ChatInbox from '../components/ChatInbox.jsx'
 import InboxHub from '../components/InboxHub.jsx'
 import TransportRouteManagement from '../components/TransportRouteManagement.jsx'
+import StudentManagement from '../components/StudentManagement.jsx'
 import ExtraClassReport from '../components/ExtraClassReport.jsx'
 import AnnouncementBoard from '../components/AnnouncementBoard.jsx'
 import InfoTip from '../components/InfoTip.jsx'
@@ -19,6 +20,11 @@ const NAV = [
     id: 'transport',
     label: 'Transport management',
     href: routeHref('superadmin/transport'),
+  },
+  {
+    id: 'students',
+    label: 'Student management',
+    href: routeHref('superadmin/students'),
   },
   {
     id: 'extra-report',
@@ -37,6 +43,10 @@ const PAGE_META = {
   transport: {
     title: 'Transport management',
     subtitle: 'Bus routes, late cut-offs and student route assignments',
+  },
+  students: {
+    title: 'Student management',
+    subtitle: 'Add a student, remove one, or bulk-upload the master roster',
   },
   'extra-report': {
     title: 'ER report',
@@ -82,7 +92,7 @@ export default function SuperAdminDashboard({ session, route, onSignOut }) {
   const subtitle = (
     <span className="page-meta">
       <span>
-        {!review && (page === 'inbox' || page === 'transport')
+        {!review && (page === 'inbox' || page === 'transport' || page === 'students')
           ? meta.subtitle
           : `${formatDate(review ? reviewDate : date)} · ${meta.subtitle}`}
       </span>
@@ -106,7 +116,8 @@ export default function SuperAdminDashboard({ session, route, onSignOut }) {
       page !== 'announcement' &&
       page !== 'inbox' &&
       page !== 'extra-report' &&
-      page !== 'transport' ? (
+      page !== 'transport' &&
+      page !== 'students' ? (
         <section className="control-bar">
           <div className="control-row">
             <div className="date-field">
@@ -167,6 +178,8 @@ export default function SuperAdminDashboard({ session, route, onSignOut }) {
           <SuperAdminReview grade={review.grade} section={review.section} date={reviewDate} />
         ) : page === 'transport' ? (
           <TransportRouteManagement />
+        ) : page === 'students' ? (
+          <StudentManagement />
         ) : page === 'extra-report' ? (
           <ExtraClassReport />
         ) : page === 'inbox' ? (

@@ -122,6 +122,8 @@ export const api = {
   updateStudent: (rollNo, payload) =>
     send(`/students/${encodeURIComponent(rollNo)}`, 'PUT', payload),
   bulkStudents: (payload) => post('/students/bulk', payload),
+  rosterStudents: (params = {}) => get(`/students?${query(params)}`),
+  deleteStudent: (rollNo) => send(`/students/${encodeURIComponent(rollNo)}`, 'DELETE', {}),
 
   addExitRestriction: (payload) => post('/restrictions/exit', payload),
   bulkExitRestrictions: (payload) => post('/restrictions/exit/bulk', payload),
