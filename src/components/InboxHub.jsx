@@ -4,28 +4,31 @@ import AnnouncementBoard from './AnnouncementBoard.jsx'
 import AdminTracking from '../pages/admin/AdminTracking.jsx'
 import './inboxhub.css'
 
-// The inbox holds every school-wide notice: the chats, the broadcast archive
-// and the announcement photos. One tab strip replaces the three separate
+// The inbox holds every school-wide notice: the chats, the announcement and
+// broadcast boards and the archived days. One tab strip replaces the separate
 // screens each dashboard used to carry in its side nav.
 const TABS = [
   { id: 'chats', label: 'Chats' },
   { id: 'announcement', label: 'Announcement' },
   { id: 'broadcast', label: 'Broadcast' },
+  { id: 'archive', label: 'Archive' },
 ]
 
 export default function InboxHub({
   children,
   canPostAnnouncement = false,
+  canPostBroadcast = false,
   readTracking = false,
   showBroadcast = true,
   showAnnouncement = true,
   announcementUploader = null,
+  broadcastUploader = null,
   archiveUploader = null,
 }) {
   const [tab, setTab] = useState('chats')
   const tabs = TABS.filter(
     (item) =>
-      (showBroadcast || item.id !== 'broadcast') &&
+      (showBroadcast || (item.id !== 'broadcast' && item.id !== 'archive')) &&
       (showAnnouncement || item.id !== 'announcement')
   )
 
@@ -47,11 +50,25 @@ export default function InboxHub({
       </div>
 
       {/* The chat pane stays mounted so a half-written message survives a look
-          at the announcements. */}
+          at the boards. */}
       <div className="ih-pane" hidden={tab !== 'chats'}>
         {children}
       </div>
+
+      {/* A broadcast is the same board as an announcement, except the class
+          leader uploads a screenshot instead of a class picture. */}
       {tab === 'broadcast' ? (
+        readTracking ? (
+          <AdminTracking
+            fixedKind="broadcast"
+            showTypeTabs={false}
+            broadcastUploader={broadcastUploader}
+            canPostBroadcast={canPostBroadcast}
+          />
+        ) : (
+          <AnnouncementBoard kind="broadcast" readOnly />
+        )
+      ) : tab === 'archive' ? (
         <ArchiveGallery uploader={archiveUploader} />
       ) : readTracking && showAnnouncement && tab === 'announcement' ? (
         <AdminTracking

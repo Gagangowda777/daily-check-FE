@@ -136,6 +136,11 @@ export const api = {
     post(`/archives/${encodeURIComponent(date)}/photo`, payload),
   announcements: () => get('/announcements'),
   postAnnouncement: (payload) => post('/announcements', payload),
+  // The broadcast board is the same board of posts as the announcements.
+  broadcasts: () => get('/announcements?kind=broadcast'),
+  postBroadcast: (payload) => post('/announcements', { ...payload, kind: 'broadcast' }),
+  uploadBroadcastScreenshot: (id, payload) =>
+    post(`/leader/broadcasts/${encodeURIComponent(id)}/screenshot`, payload),
   viewAnnouncement: (id) => post(`/announcements/${encodeURIComponent(id)}/view`, {}),
   sendInboxMessage: (payload) => post('/messages/inbox', payload),
   sendInboxMessageWithProgress: (payload, onProgress) =>
@@ -227,8 +232,6 @@ export const api = {
     post(`/leader/announcements/${encodeURIComponent(id)}/picture`, payload),
   uploadAnnouncementPhoto: (id, payload) =>
     post(`/leader/announcements/${encodeURIComponent(id)}/class-photo`, payload),
-  broadcastProofs: (params = {}) => get(`/broadcast/proofs?${query(params)}`),
-  uploadBroadcastProof: (payload) => post('/leader/broadcast-proof', payload),
   leaderNoteSend: (payload) => post('/leader/notes', payload),
 
   gateToday: (params = {}) => get(`/gate/today?${query(params)}`),

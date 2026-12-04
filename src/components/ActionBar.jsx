@@ -28,11 +28,12 @@ const FALLBACK_SUBJECTS = [
   ALL_SUBJECTS,
 ]
 
+// Broadcasts are posted on the broadcast board, exactly like announcements,
+// so they are never sent as a free-standing message here.
 const MESSAGE_TYPES = [
   { id: 'update', label: 'Update' },
   { id: 'announcement', label: 'Announcement' },
   { id: 'authorized-exit', label: 'Authorized Exit' },
-  { id: 'broadcast', label: 'Broadcast' },
 ]
 
 const classLabel = (student) => `${student.grade === 'PU1' ? '11' : '12'}${student.section}`

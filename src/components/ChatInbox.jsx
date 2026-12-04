@@ -1529,13 +1529,18 @@ function VoicePlayer({ url, duration, mine = false }) {
 }
 
 // What a class leader owes back after opening a message: a class picture for
-// an announcement. A broadcast is proved by the daily photo and screenshot on
-// the Broadcast tab, not message by message.
+// an announcement, a screenshot for a broadcast. Both stay on the post the
+// class teacher or the admin desk published, so the tracking sheet shows them.
 const UPLOAD_COPY = {
   announcement: {
     pending: 'Class picture pending',
     button: 'Upload class picture',
     done: 'Picture uploaded',
+  },
+  broadcast: {
+    pending: 'Screenshot pending',
+    button: 'Upload screenshot',
+    done: 'Screenshot uploaded',
   },
 }
 
@@ -1562,9 +1567,14 @@ function ClassProof({ message, onUploaded }) {
     try {
       const image = await pictureFromFile(file)
       if (message.announcementId) {
-        // The admin desk's announcement keeps its class pictures on the
-        // announcement itself, so the admin sheet shows them there.
-        await api.uploadAnnouncementPhoto(message.announcementId, { images: [image] })
+        // The admin desk's post keeps its proof on the post itself, so the
+        // tracking sheet shows it there: a class picture for an
+        // announcement, a screenshot for a broadcast.
+        if (message.type === 'broadcast') {
+          await api.uploadBroadcastScreenshot(message.announcementId, { images: [image] })
+        } else {
+          await api.uploadAnnouncementPhoto(message.announcementId, { images: [image] })
+        }
       } else {
         await api.uploadClassPicture(message.id, { image })
       }
@@ -1577,7 +1587,10 @@ function ClassProof({ message, onUploaded }) {
   }
 
   const copy = UPLOAD_COPY[message.type]
+  // Rows written before the broadcast board have no post to attach a
+  // screenshot to, so they keep their chat bubble only.
   if (!message.readAt || !copy) return null
+  if (message.type === 'broadcast' && !message.announcementId) return null
 
   return (
     <div className="wa-class-pic">

@@ -218,7 +218,7 @@ export default function Dashboard({ session, route, onSignOut }) {
       {error ? <div className="banner">{error}</div> : null}
 
       {page === 'inbox' ? (
-        <InboxHub readTracking canPostAnnouncement>
+        <InboxHub readTracking canPostAnnouncement canPostBroadcast>
           <ChatInbox role="admin" />
         </InboxHub>
       ) : page === 'extra-report' ? (

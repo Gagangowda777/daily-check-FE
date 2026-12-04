@@ -173,7 +173,7 @@ export default function SuperAdminDashboard({ session, route, onSignOut }) {
         ) : page === 'extra-report' ? (
           <ExtraClassReport />
         ) : page === 'inbox' ? (
-          <InboxHub readTracking canPostAnnouncement>
+          <InboxHub readTracking canPostAnnouncement canPostBroadcast>
             <ChatInbox role="superadmin" />
           </InboxHub>
         ) : page === 'broadcast' ? (

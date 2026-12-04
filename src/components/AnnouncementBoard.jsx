@@ -3,10 +3,12 @@ import { api } from '../lib/api.js'
 import './chat.css'
 import './announcement.css'
 
-// Shared announcement screen. A photo is taken with the device camera (or
-// chosen from the device), resized in the browser, then uploaded by the API to
-// Cloudinary. Announcements behave like inbox messages: the list shows one row
-// each, and a row is only read once somebody opens it.
+// Shared board screen for announcements and broadcasts. A photo is taken with
+// the device camera (or chosen from the device), resized in the browser, then
+// uploaded by the API to Cloudinary. Both boards behave like inbox messages:
+// the list shows one row each, and a row is only read once it is opened. The
+// broadcast board only reads posts; its proof is a screenshot each class
+// leader uploads from the Broadcast tab of the inbox.
 
 const MAX_EDGE = 1280
 
@@ -65,7 +67,7 @@ const initials = (name = '') => {
   )
 }
 
-export default function AnnouncementBoard({ readOnly = false }) {
+export default function AnnouncementBoard({ readOnly = false, kind = 'announcement' }) {
   const [state, setState] = useState({ key: '', items: [] })
   const [compose, setCompose] = useState(false)
   const [error, setError] = useState('')
@@ -73,12 +75,13 @@ export default function AnnouncementBoard({ readOnly = false }) {
   const [version, setVersion] = useState(0)
   const [openId, setOpenId] = useState('')
 
-  const key = `announcements:${version}`
+  const broadcast = kind === 'broadcast'
+  const key = `${kind}:${version}`
 
   useEffect(() => {
     let alive = true
-    api
-      .announcements()
+    const load = broadcast ? api.broadcasts() : api.announcements()
+    load
       .then((payload) => {
         if (!alive) return
         setState({ key, items: payload.announcements || [] })
@@ -90,7 +93,7 @@ export default function AnnouncementBoard({ readOnly = false }) {
     return () => {
       alive = false
     }
-  }, [key])
+  }, [key, broadcast])
 
   const loading = state.key !== key
   const open = state.items.find((item) => item.id === openId) || null
@@ -120,7 +123,7 @@ export default function AnnouncementBoard({ readOnly = false }) {
         <aside className={`wa-list${open ? ' has-active' : ''}`}>
           <div className="wa-list-head">
             <div>
-              <h2>Announcements</h2>
+              <h2>{broadcast ? 'Broadcasts' : 'Announcements'}</h2>
               <span className="wa-list-sub">
                 {loading
                   ? 'Loading…'
@@ -128,12 +131,14 @@ export default function AnnouncementBoard({ readOnly = false }) {
                     ? unread
                       ? `${unread} unread of ${state.items.length}`
                       : 'You are all caught up'
-                    : readOnly
-                      ? 'Announcements posted by the admin desk appear here'
-                      : 'Take a photo to start'}
+                    : broadcast
+                      ? 'Broadcasts posted by the admin desk appear here'
+                      : readOnly
+                        ? 'Announcements posted by the admin desk appear here'
+                        : 'Take a photo to start'}
               </span>
             </div>
-            {readOnly ? null : (
+            {readOnly || broadcast ? null : (
               <button
                 type="button"
                 className="ann-post"
@@ -154,9 +159,11 @@ export default function AnnouncementBoard({ readOnly = false }) {
             <p className="wa-empty">Loading announcements…</p>
           ) : state.items.length === 0 ? (
             <p className="wa-empty">
-              {readOnly
-                ? 'No announcements yet. Announcements posted by the admin desk appear here.'
-                : 'No announcements yet. Take a photo to start.'}
+              {broadcast
+                ? 'No broadcasts yet. Broadcasts posted by the admin desk appear here.'
+                : readOnly
+                  ? 'No announcements yet. Announcements posted by the admin desk appear here.'
+                  : 'No announcements yet. Take a photo to start.'}
             </p>
           ) : (
             <ul className="wa-threads">
@@ -199,7 +206,7 @@ export default function AnnouncementBoard({ readOnly = false }) {
               <span className="wa-placeholder-icon" aria-hidden="true">
                 📷
               </span>
-              <p>Pick an announcement to read it.</p>
+              <p>Pick {broadcast ? 'a broadcast' : 'an announcement'} to read it.</p>
             </div>
           ) : (
             <>

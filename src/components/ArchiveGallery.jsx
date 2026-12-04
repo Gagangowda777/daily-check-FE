@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api } from '../lib/api.js'
 import { pictureFromFile } from '../lib/photo.js'
-import BroadcastProof from './BroadcastProof.jsx'
 import '../pages/admin/admintracking.css'
 import './archive.css'
 
 // The Excel-fed rows for a day are snapshotted to Cloudinary automatically
 // before they are deleted after 30 days. That snapshot is the Excel archive
-// record and is not shown here: the Broadcast screen lists the archived dates
+// record and is not shown here: the Archive screen lists the archived dates
 // with their row counts, in the same sheet layout the announcement tab uses.
 //
 // A class leader also proves those purged days for their own class by hand:
@@ -127,10 +126,6 @@ export default function ArchiveGallery({ uploader = null }) {
 
   return (
     <div className="trk-wrap">
-      {/* The daily proof sits above the archive: today's photo and screenshot
-          from every class, then the archived days. */}
-      <BroadcastProof uploader={uploader} />
-
       {error ? <div className="banner">{error}</div> : null}
       {notice ? (
         <p className="trk-upload-notice" role="status">
