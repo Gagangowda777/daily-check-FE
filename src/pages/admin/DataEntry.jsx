@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from '../../lib/api.js'
 import { ExcelSheet } from '../../components/ExcelSheet.jsx'
+import ExcelBulkUpload from '../../components/ExcelBulkUpload.jsx'
 import '../../components/excel.css'
 import '../../dataentry.css'
 
@@ -93,6 +94,7 @@ export default function DataEntry({ date }) {
   const [ncStudentQuery, setNcStudentQuery] = useState('')
   const [ncReduceQty, setNcReduceQty] = useState({})
   const [ncReducing, setNcReducing] = useState('')
+  const [uploadOpen, setUploadOpen] = useState(false)
   const [buses, setBuses] = useState([])
   const [busTimes, setBusTimes] = useState({})
   const [busLoading, setBusLoading] = useState(false)
@@ -610,6 +612,84 @@ export default function DataEntry({ date }) {
     }
   }
 
+  // A workbook fills the sheets as unsaved rows, so the coordinator reviews
+  // them and presses each sheet's Save button exactly as for typed rows.
+  const applyBulkUpload = async (parsed) => {
+    setUploadOpen(false)
+    setError('')
+    setNotice('')
+    const parts = []
+
+    if (parsed.exit.length) {
+      const rows = parsed.exit.map((row) => ({
+        key: `bulk-${Date.now()}-${Math.random()}`,
+        rollNo: row.rollNo,
+        name: row.name || '',
+        classLabel: row.classLabel || '',
+        reason: row.reason || '',
+        status: row.status || 'pending',
+        saved: false,
+      }))
+      setExitRows((current) => [...rows, ...current])
+      parts.push(`${rows.length} exit row${rows.length === 1 ? '' : 's'}`)
+    }
+
+    if (parsed.entry.length) {
+      const rows = parsed.entry.map((row) => ({
+        key: `bulk-${Date.now()}-${Math.random()}`,
+        rollNo: row.rollNo,
+        name: row.name || '',
+        classLabel: row.classLabel || '',
+        subjects: row.subjects || '',
+        saved: false,
+      }))
+      setEntryRows((current) => [...rows, ...current])
+      parts.push(`${rows.length} entry row${rows.length === 1 ? '' : 's'}`)
+    }
+
+    if (parsed.nc.length) {
+      setNcValues((current) => {
+        const next = { ...current }
+        for (const row of parsed.nc) {
+          next[`${row.grade}:${row.section}`] = {
+            count: row.count ? String(row.count) : '',
+            students: row.students.join(', '),
+            updatedInNe: Boolean(row.updatedInNe),
+          }
+        }
+        return next
+      })
+      parts.push(`${parsed.nc.length} NC section${parsed.nc.length === 1 ? '' : 's'}`)
+    }
+
+    // Bus arrivals save straight away: the bus log records times, not rows.
+    let busSaved = 0
+    for (const row of parsed.bus) {
+      const time = normalizeTime(row.arrivalTime)
+      if (!time) continue
+      try {
+        await api.transportArrive(row.route, { date, time })
+        busSaved += 1
+      } catch {
+        // A route that is not on today's bus log is skipped.
+      }
+    }
+    if (busSaved) {
+      await refresh('transport')
+      parts.push(`${busSaved} bus arrival${busSaved === 1 ? '' : 's'}`)
+    }
+
+    if (parsed.exit.length) setTab('exit')
+    else if (parsed.entry.length) setTab('entry')
+    else if (parsed.nc.length) setTab('nc')
+
+    setNotice(
+      parts.length
+        ? `Loaded ${parts.join(' · ')}. Review the sheet and press Save.`
+        : 'Nothing was loaded from that file.'
+    )
+  }
+
   const logArrival = async (route, raw = busTimes[route]) => {
     const time = normalizeTime(raw)
     if (!time) {
@@ -667,6 +747,17 @@ export default function DataEntry({ date }) {
       </p>
 
       <div className="de-sheet">
+        {!activeNcSection ? (
+          <div className="de-bulk">
+            <button type="button" className="de-btn" onClick={() => setUploadOpen(true)}>
+              ⬆ Upload Excel
+            </button>
+            <span className="de-bulk-hint">
+              Bulk-fill the sheets from the day’s workbook, then save each sheet.
+            </span>
+          </div>
+        ) : null}
+
         {!activeNcSection ? <div className="de-tabs" role="tablist" aria-label="Workbook sheets">
         {TABS.map((item) => (
           <button
@@ -1093,6 +1184,10 @@ export default function DataEntry({ date }) {
             {busy === 'nc' ? 'Saving…' : 'Save student NCs'}
           </button>
         </div>
+      ) : null}
+
+      {uploadOpen ? (
+        <ExcelBulkUpload onClose={() => setUploadOpen(false)} onLoad={applyBulkUpload} />
       ) : null}
 
       {duplicate ? (
