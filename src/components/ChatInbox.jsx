@@ -1529,23 +1529,19 @@ function VoicePlayer({ url, duration, mine = false }) {
 }
 
 // What a class leader owes back after opening a message: a class picture for
-// an announcement, a screenshot for a broadcast.
+// an announcement. A broadcast is proved by the daily photo and screenshot on
+// the Broadcast tab, not message by message.
 const UPLOAD_COPY = {
   announcement: {
     pending: 'Class picture pending',
     button: 'Upload class picture',
     done: 'Picture uploaded',
   },
-  broadcast: {
-    pending: 'Screenshot pending',
-    button: 'Upload screenshot',
-    done: 'Screenshot uploaded',
-  },
 }
 
 // The class leader's proof of receipt: once the message has been viewed, upload
-// a class picture or a screenshot. The file is stored by the API and the bubble
-// keeps showing whether the upload is still pending.
+// a class picture. The file is stored by the API and the bubble keeps showing
+// whether the upload is still pending.
 function ClassProof({ message, onUploaded }) {
   const inputRef = useRef(null)
   const [busy, setBusy] = useState(false)
@@ -1569,8 +1565,6 @@ function ClassProof({ message, onUploaded }) {
         // The admin desk's announcement keeps its class pictures on the
         // announcement itself, so the admin sheet shows them there.
         await api.uploadAnnouncementPhoto(message.announcementId, { images: [image] })
-      } else if (message.type === 'broadcast') {
-        await api.uploadClassScreenshot(message.id, { image })
       } else {
         await api.uploadClassPicture(message.id, { image })
       }

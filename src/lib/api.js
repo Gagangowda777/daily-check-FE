@@ -226,8 +226,8 @@ export const api = {
     post(`/leader/announcements/${encodeURIComponent(id)}/picture`, payload),
   uploadAnnouncementPhoto: (id, payload) =>
     post(`/leader/announcements/${encodeURIComponent(id)}/class-photo`, payload),
-  uploadClassScreenshot: (id, payload) =>
-    post(`/leader/messages/${encodeURIComponent(id)}/screenshot`, payload),
+  broadcastProofs: (params = {}) => get(`/broadcast/proofs?${query(params)}`),
+  uploadBroadcastProof: (payload) => post('/leader/broadcast-proof', payload),
   leaderNoteSend: (payload) => post('/leader/notes', payload),
 
   gateToday: (params = {}) => get(`/gate/today?${query(params)}`),
