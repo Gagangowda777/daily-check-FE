@@ -172,6 +172,7 @@ export const api = {
   teacherEntry: (rollNo, action, payload) =>
     post(`/teacher/entry/${encodeURIComponent(rollNo)}/${action}`, payload),
   teacherNc: (payload) => post('/teacher/nc', payload),
+  teacherNcReduce: (payload) => post('/teacher/nc/reduce', payload),
   teacherAttendance: (rollNo, payload) =>
     post(`/teacher/attendance/${encodeURIComponent(rollNo)}`, payload),
   teacherAnnounceAdmin: (payload) => post('/teacher/admin-data/announce', payload),
@@ -246,6 +247,7 @@ export const api = {
   saveDataEntry: (payload) => post('/datasheet/entry', payload),
   dataEntryCarryOver: (payload) => post('/datasheet/carry-over', payload),
   saveNcSheet: (payload) => post('/datasheet/nc', payload),
+  reduceNc: (payload) => post('/datasheet/nc/reduce', payload),
 
   settings: () => get('/settings'),
   saveSettings: (payload) => send('/settings', 'PUT', payload),

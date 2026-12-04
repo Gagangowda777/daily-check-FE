@@ -233,6 +233,12 @@
   width: 100%;
 }
 
+.de-nc-reduce {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .de-sec {
   font-weight: 800;
   color: #1d4ed8;

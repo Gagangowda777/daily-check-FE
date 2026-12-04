@@ -91,6 +91,8 @@ export default function DataEntry({ date }) {
   const [ncRoster, setNcRoster] = useState([])
   const [ncRosterLoading, setNcRosterLoading] = useState(false)
   const [ncStudentQuery, setNcStudentQuery] = useState('')
+  const [ncReduceQty, setNcReduceQty] = useState({})
+  const [ncReducing, setNcReducing] = useState('')
   const [buses, setBuses] = useState([])
   const [busTimes, setBusTimes] = useState({})
   const [busLoading, setBusLoading] = useState(false)
@@ -487,19 +489,68 @@ export default function DataEntry({ date }) {
     }
   }
 
+  const loadNcRoster = async (grade, section) => {
+    setNcRosterLoading(true)
+    try {
+      const res = await api.ncSectionStudents(date, grade, section)
+      setNcRoster(res.students || [])
+    } finally {
+      setNcRosterLoading(false)
+    }
+  }
+
   const openNcSection = async (grade, section) => {
     setActiveNcSection({ grade, section })
     setNcRoster([])
     setNcStudentQuery('')
-    setNcRosterLoading(true)
+    setNcReduceQty({})
     setError('')
     try {
-      const res = await api.ncSectionStudents(date, grade, section)
-      setNcRoster(res.students || [])
+      await loadNcRoster(grade, section)
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  // An NC given on this sheet can be forgiven from the same list, so the
+  // coordinator fixes a wrong count without waiting for a final approval.
+  const reduceNcFor = async (student) => {
+    const { grade, section } = activeNcSection
+    const max = Number(student.ncCount) || 1
+    const count = Math.round(Number(ncReduceQty[student.rollNo] || 1))
+    if (!Number.isFinite(count) || count < 1 || count > max) {
+      setError(
+        `Enter between 1 and ${max} NC${max === 1 ? '' : 's'} for ${student.name}.`
+      )
+      return
+    }
+
+    setNcReducing(student.rollNo)
+    setError('')
+    setNotice('')
+    try {
+      const res = await api.reduceNc({
+        date,
+        grade,
+        section,
+        rollNo: student.rollNo,
+        count,
+      })
+      setNotice(
+        `${count} NC${count === 1 ? '' : 's'} reduced for ${student.name}. ` +
+          `${res.remaining} left on ${prettyDate(date)}.`
+      )
+      setNcReduceQty((current) => {
+        const next = { ...current }
+        delete next[student.rollNo]
+        return next
+      })
+      await refresh()
+      await loadNcRoster(grade, section)
     } catch (err) {
       setError(err.message)
     } finally {
-      setNcRosterLoading(false)
+      setNcReducing('')
     }
   }
 
@@ -868,15 +919,15 @@ export default function DataEntry({ date }) {
                 </button>
               </div>
             }
-            columns={['Sl. No.', 'Roll No.', 'Name', 'Give NC']}
+            columns={['Sl. No.', 'Roll No.', 'Name', 'NCs', 'Give NC', 'Reduce']}
           >
             {ncRosterLoading ? (
               <tr>
-                <td className="xls-empty" colSpan={4}>Loading students…</td>
+                <td className="xls-empty" colSpan={6}>Loading students…</td>
               </tr>
             ) : visibleNcRoster.length === 0 ? (
               <tr>
-                <td className="xls-empty" colSpan={4}>
+                <td className="xls-empty" colSpan={6}>
                   {ncRoster.length ? 'No students match this search.' : 'No students found for this section.'}
                 </td>
               </tr>
@@ -887,6 +938,9 @@ export default function DataEntry({ date }) {
                   <td className="de-sec">{student.rollNo}</td>
                   <td className="xls-name">{student.name}</td>
                   <td>
+                    <span className="xls-count">{student.ncCount || 0}</span>
+                  </td>
+                  <td>
                     <input
                       type="checkbox"
                       checked={activeNcRollSet.has(student.rollNo)}
@@ -894,6 +948,38 @@ export default function DataEntry({ date }) {
                       disabled={busy === 'nc'}
                       onChange={(event) => setNcStudentSelected(student.rollNo, event.target.checked)}
                     />
+                  </td>
+                  <td>
+                    {student.ncCount ? (
+                      <div className="de-nc-reduce">
+                        <input
+                          className="de-input is-count"
+                          type="number"
+                          min="1"
+                          max={student.ncCount}
+                          step="1"
+                          aria-label={`Reduce NCs for ${student.name}`}
+                          value={ncReduceQty[student.rollNo] ?? 1}
+                          disabled={ncReducing === student.rollNo}
+                          onChange={(event) =>
+                            setNcReduceQty((current) => ({
+                              ...current,
+                              [student.rollNo]: event.target.value,
+                            }))
+                          }
+                        />
+                        <button
+                          type="button"
+                          className="de-btn"
+                          disabled={busy === 'nc' || ncReducing === student.rollNo}
+                          onClick={() => reduceNcFor(student)}
+                        >
+                          {ncReducing === student.rollNo ? 'Reducing…' : 'Reduce'}
+                        </button>
+                      </div>
+                    ) : (
+                      <span className="xls-count">—</span>
+                    )}
                   </td>
                 </tr>
               ))

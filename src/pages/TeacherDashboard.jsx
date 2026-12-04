@@ -193,7 +193,14 @@ export default function TeacherDashboard({ session, route, onSignOut }) {
         ) : page === 'buses' ? (
           <TeacherBuses data={data} />
         ) : page === 'nc' ? (
-          <TeacherNc data={data} />
+          <TeacherNc
+            data={data}
+            grade={grade}
+            section={section}
+            date={date}
+            busy={busy}
+            run={run}
+          />
         ) : page === 'inbox' || page === 'message' ? (
           <InboxHub readTracking>
             <TeacherInbox grade={grade} section={section} onSent={refresh} />
