@@ -5,7 +5,7 @@ import { cap } from '../../lib/text.js'
 
 const TONE = { present: 'is-ok', absent: 'is-pending', late: 'is-late' }
 
-export default function TeacherAttendance({ data, grade, section, date, busy, run }) {
+export default function TeacherAttendance({ data, grade, section, date, busy, run, readOnly = false }) {
   const [ncFor, setNcFor] = useState(null)
   const [ncReason, setNcReason] = useState('')
   const [ncQty, setNcQty] = useState('1')
@@ -102,6 +102,9 @@ export default function TeacherAttendance({ data, grade, section, date, busy, ru
                 )}
               </td>
               <td className="xls-actions">
+                {readOnly ? (
+                  <span className="xls-sub-text">View only</span>
+                ) : (
                 <div className="t-actions">
                   <button
                     type="button"
@@ -137,6 +140,7 @@ export default function TeacherAttendance({ data, grade, section, date, busy, ru
                     Late + NC
                   </button>
                 </div>
+                )}
               </td>
             </tr>
 

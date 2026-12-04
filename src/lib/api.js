@@ -161,6 +161,7 @@ export const api = {
   convertBus: (route, payload) => post(`/buses/${encodeURIComponent(route)}/convert`, payload),
 
   teacherToday: (params) => get(`/teacher/today?${query(params)}`),
+  teacherClasses: (params = {}) => get(`/teacher/classes?${query(params)}`),
   teacherNotes: (params) => get(`/teacher/notes?${query(params)}`),
   teacherNoteRead: (id, payload) =>
     post(`/teacher/notes/${encodeURIComponent(id)}/read`, payload),

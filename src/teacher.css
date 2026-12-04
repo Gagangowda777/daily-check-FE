@@ -438,3 +438,16 @@
   background: #f3ecfe;
   border-color: #e2d6fb;
 }
+
+/* Class picker beside the date: the teacher reads every class, marks one. */
+.class-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.control-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+}
