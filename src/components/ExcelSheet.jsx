@@ -9,6 +9,7 @@ export function ExcelSheet({
   meta,
   toolbar,
   reserveHeader = false,
+  barStart = null,
   columns,
   children,
   className = '',
@@ -26,6 +27,7 @@ export function ExcelSheet({
             {note ? <p className="xls-note">{note}</p> : null}
           </div>
           <div className="xls-bar-side">
+            {barStart || null}
             {meta ? <span className="xls-meta">{meta}</span> : null}
             {toolbar || null}
           </div>

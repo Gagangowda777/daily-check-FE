@@ -53,8 +53,8 @@ export default function TeacherAttendance({ data, grade, section, date, busy, ru
       return
     }
     const count = Math.round(Number(ncQty))
-    if (!Number.isFinite(count) || count < 1 || count > 99) {
-      setLocalError('Enter between 1 and 99 NCs for this student.')
+    if (!Number.isFinite(count) || count < 1) {
+      setLocalError('Enter at least 1 NC for this student.')
       return
     }
     const ok = await mark(rollNo, 'late', { reason: ncReason.trim(), count })
@@ -151,7 +151,6 @@ export default function TeacherAttendance({ data, grade, section, date, busy, ru
                       className="form-input nc-input"
                       type="number"
                       min="1"
-                      max="99"
                       step="1"
                       aria-label="Number of NCs"
                       title="Number of NCs"

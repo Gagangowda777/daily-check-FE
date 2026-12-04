@@ -166,7 +166,7 @@ export default function SuperAdminReview({ grade, section, date }) {
           tone={row.attendance.absent ? 'alert' : 'ok'}
         />
         <Stat
-          label="NCs today"
+          label="NCs outstanding"
           value={row.ncCount === null ? '-' : row.ncCount}
           note={
             row.ncStudents.length
@@ -197,7 +197,7 @@ export default function SuperAdminReview({ grade, section, date }) {
           ) : (
             <>
               <div className="sa-nc-head">
-                <h3>Students with an NC today</h3>
+                <h3>Students with an NC</h3>
                 <span className={`t-count${row.ncStudents.length ? ' is-alert' : ' is-ok'}`}>
                   {row.ncStudents.length ? `${row.ncStudents.length} Flagged` : 'None flagged'}
                 </span>
@@ -257,7 +257,7 @@ export default function SuperAdminReview({ grade, section, date }) {
                     })}
                   </ul>
                   <p className="t-row-sub">
-                    NCs today: {row.ncCount ?? '—'} →{' '}
+                    NCs outstanding: {row.ncCount ?? '—'} →{' '}
                     {row.ncCount === null
                       ? 'section count not recorded'
                       : `${Math.max(0, row.ncCount - reduceTotal)} after reducing ${reduceTotal}`}

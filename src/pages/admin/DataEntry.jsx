@@ -793,17 +793,6 @@ export default function DataEntry({ date }) {
       </p>
 
       <div className="de-sheet">
-        {!activeNcSection ? (
-          <div className="de-bulk">
-            <button type="button" className="de-btn" onClick={() => setUploadOpen(true)}>
-              ⬆ Upload Excel
-            </button>
-            <span className="de-bulk-hint">
-              Bulk-fill the sheets from the day’s workbook, then save each sheet.
-            </span>
-          </div>
-        ) : null}
-
         {!activeNcSection ? <div className="de-tabs" role="tablist" aria-label="Workbook sheets">
         {TABS.map((item) => (
           <button
@@ -829,6 +818,11 @@ export default function DataEntry({ date }) {
         <ExcelSheet
           reserveHeader
           meta={`${exitRows.length} row${exitRows.length === 1 ? '' : 's'}`}
+          barStart={
+            <button type="button" className="de-btn" onClick={() => setUploadOpen(true)}>
+              Bulk upload
+            </button>
+          }
           columns={[
             'Sl. No.',
             'SEC',
@@ -904,6 +898,11 @@ export default function DataEntry({ date }) {
         <ExcelSheet
           reserveHeader
           meta={`${entryRows.length} row${entryRows.length === 1 ? '' : 's'}`}
+          barStart={
+            <button type="button" className="de-btn" onClick={() => setUploadOpen(true)}>
+              Bulk upload
+            </button>
+          }
           columns={['Sl. No.', 'Class', 'RN', 'Name', 'NOC Pending', { key: 'del', label: '' }]}
           toolbar={
             <div className="de-actions">
