@@ -1,17 +1,15 @@
 import { useState } from 'react'
-import ArchiveGallery from './ArchiveGallery.jsx'
 import AnnouncementBoard from './AnnouncementBoard.jsx'
 import AdminTracking from '../pages/admin/AdminTracking.jsx'
 import './inboxhub.css'
 
-// The inbox holds every school-wide notice: the chats, the announcement and
-// broadcast boards and the archived days. One tab strip replaces the separate
-// screens each dashboard used to carry in its side nav.
+// The inbox holds every school-wide notice: the chats and the announcement
+// and broadcast boards. One tab strip replaces the separate screens each
+// dashboard used to carry in its side nav.
 const TABS = [
   { id: 'chats', label: 'Chats' },
   { id: 'announcement', label: 'Announcement' },
   { id: 'broadcast', label: 'Broadcast' },
-  { id: 'archive', label: 'Archive' },
 ]
 
 export default function InboxHub({
@@ -23,12 +21,11 @@ export default function InboxHub({
   showAnnouncement = true,
   announcementUploader = null,
   broadcastUploader = null,
-  archiveUploader = null,
 }) {
   const [tab, setTab] = useState('chats')
   const tabs = TABS.filter(
     (item) =>
-      (showBroadcast || (item.id !== 'broadcast' && item.id !== 'archive')) &&
+      (showBroadcast || item.id !== 'broadcast') &&
       (showAnnouncement || item.id !== 'announcement')
   )
 
@@ -68,8 +65,6 @@ export default function InboxHub({
         ) : (
           <AnnouncementBoard kind="broadcast" readOnly />
         )
-      ) : tab === 'archive' ? (
-        <ArchiveGallery uploader={archiveUploader} />
       ) : readTracking && showAnnouncement && tab === 'announcement' ? (
         <AdminTracking
           fixedKind="announcement"

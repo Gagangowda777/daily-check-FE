@@ -158,7 +158,6 @@ export default function LeaderDashboard({ session, route, onSignOut }) {
             readTracking
             announcementUploader={{ grade, section }}
             broadcastUploader={{ grade, section }}
-            archiveUploader={{ grade, section }}
           >
             <LeaderInbox grade={grade} section={section} onChanged={refresh} />
           </InboxHub>

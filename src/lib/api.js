@@ -131,9 +131,6 @@ export const api = {
   sentMessages: (params = {}) => get(`/messages/sent?${query(params)}`),
   adminTracking: (params) => get(`/admin/tracking?${query(params)}`),
   inboxMessages: (params = {}) => get(`/messages/inbox?${query(params)}`),
-  archives: () => get('/archives'),
-  archivePhoto: (date, payload) =>
-    post(`/archives/${encodeURIComponent(date)}/photo`, payload),
   announcements: () => get('/announcements'),
   postAnnouncement: (payload) => post('/announcements', payload),
   // The broadcast board is the same board of posts as the announcements.

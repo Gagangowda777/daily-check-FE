@@ -7,7 +7,6 @@ import ChatInbox from '../components/ChatInbox.jsx'
 import InboxHub from '../components/InboxHub.jsx'
 import TransportRouteManagement from '../components/TransportRouteManagement.jsx'
 import ExtraClassReport from '../components/ExtraClassReport.jsx'
-import ArchiveGallery from '../components/ArchiveGallery.jsx'
 import AnnouncementBoard from '../components/AnnouncementBoard.jsx'
 import InfoTip from '../components/InfoTip.jsx'
 import '../dashboard.css'
@@ -44,7 +43,6 @@ const PAGE_META = {
     subtitle:
       'Students whose exit restriction the class teacher acknowledged, and how often they served extra class (ER)',
   },
-  broadcast: { title: 'Broadcast', subtitle: 'Snapshots saved automatically before the 30-day delete' },
   announcement: { title: 'Announcement', subtitle: 'Announcements for the school' },
   inbox: {
     title: 'Inbox',
@@ -105,7 +103,6 @@ export default function SuperAdminDashboard({ session, route, onSignOut }) {
       onSignOut={onSignOut}
     >
       {!review &&
-      page !== 'broadcast' &&
       page !== 'announcement' &&
       page !== 'inbox' &&
       page !== 'extra-report' &&
@@ -176,8 +173,6 @@ export default function SuperAdminDashboard({ session, route, onSignOut }) {
           <InboxHub readTracking canPostAnnouncement canPostBroadcast>
             <ChatInbox role="superadmin" />
           </InboxHub>
-        ) : page === 'broadcast' ? (
-          <ArchiveGallery />
         ) : page === 'announcement' ? (
           <AnnouncementBoard readOnly />
         ) : (
