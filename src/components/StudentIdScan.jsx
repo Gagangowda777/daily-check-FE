@@ -203,6 +203,20 @@ export default function StudentIdScan({ date, onClose, onDone }) {
     }
   }
 
+  // The card does not always read: the roll number can be typed instead, on
+  // the same review screen, so the profile still opens from a failed scan.
+  const manualEntry = (
+    message = 'Type the roll number from the card, then press Find student.',
+    failure = ''
+  ) => {
+    stopCamera()
+    setScanned([])
+    setFields({ rollNo: '', name: '', classLabel: '' })
+    setPhase('review')
+    setStatus(message)
+    setError(failure)
+  }
+
   const scan = async () => {
     const video = videoRef.current
     if (!video?.videoWidth) {
@@ -217,10 +231,7 @@ export default function StudentIdScan({ date, onClose, onDone }) {
     try {
       await applyRead(await readCanvas(canvas))
     } catch (err) {
-      setError(err.message)
-      setStatus('Hold the ID card in the frame and tap Scan card.')
-      setPhase('camera')
-      setCameraKey((key) => key + 1)
+      manualEntry('The card could not be read. Type the roll number instead.', err.message)
     }
   }
 
@@ -235,9 +246,7 @@ export default function StudentIdScan({ date, onClose, onDone }) {
     try {
       await applyRead(await readCanvas(frameOf(await loadImage(file))))
     } catch (err) {
-      setError(err.message)
-      setPhase('camera')
-      setCameraKey((key) => key + 1)
+      manualEntry('That photo could not be read. Type the roll number instead.', err.message)
     }
   }
 
@@ -513,6 +522,9 @@ export default function StudentIdScan({ date, onClose, onDone }) {
                 Use a photo
                 <input type="file" accept="image/*" hidden onChange={pickPhoto} />
               </label>
+              <button type="button" className="de-btn" onClick={() => manualEntry()}>
+                Type roll no.
+              </button>
               <button type="button" className="de-btn is-primary" disabled={!ready} onClick={scan}>
                 Scan card
               </button>
@@ -543,9 +555,13 @@ export default function StudentIdScan({ date, onClose, onDone }) {
                   className="de-input"
                   value={fields.rollNo}
                   placeholder="26A141"
+                  autoFocus
                   onChange={(event) =>
                     setFields((current) => ({ ...current, rollNo: event.target.value.toUpperCase() }))
                   }
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') find(fields.rollNo, fields.name)
+                  }}
                 />
               </label>
               <label>
