@@ -139,6 +139,13 @@
   cursor: default;
 }
 
+/* A button with a small icon before its label. */
+.de-btn.is-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
 .de-input {
   width: 100%;
   min-width: 120px;

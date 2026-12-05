@@ -79,6 +79,29 @@ const normalizeTime = (raw) => {
   if (hours > 23 || minutes > 59) return ''
   return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`
 }
+// A scan frame around a line: the scanned card, not a camera or a barcode.
+function ScanIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8" />
+      <path d="M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8" />
+      <path d="M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16" />
+      <path d="M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16" />
+      <path d="M7 12h10" />
+    </svg>
+  )
+}
+
 const emptyExit = () => ({ key: `new-${Date.now()}-${Math.random()}`, rollNo: '', name: '', classLabel: '', reason: '', status: 'pending', saved: false })
 const emptyEntry = () => ({ key: `new-${Date.now()}-${Math.random()}`, rollNo: '', name: '', classLabel: '', subjects: '', saved: false })
 
@@ -822,7 +845,12 @@ export default function DataEntry({ date }) {
           meta={`${exitRows.length} row${exitRows.length === 1 ? '' : 's'}`}
           barStart={
             <div className="de-actions">
-              <button type="button" className="de-btn" onClick={() => setScanOpen(true)}>
+              <button
+                type="button"
+                className="de-btn is-icon"
+                onClick={() => setScanOpen(true)}
+              >
+                <ScanIcon />
                 Scan &amp; upload
               </button>
               <button type="button" className="de-btn" onClick={() => setUploadOpen(true)}>
@@ -907,7 +935,12 @@ export default function DataEntry({ date }) {
           meta={`${entryRows.length} row${entryRows.length === 1 ? '' : 's'}`}
           barStart={
             <div className="de-actions">
-              <button type="button" className="de-btn" onClick={() => setScanOpen(true)}>
+              <button
+                type="button"
+                className="de-btn is-icon"
+                onClick={() => setScanOpen(true)}
+              >
+                <ScanIcon />
                 Scan &amp; upload
               </button>
               <button type="button" className="de-btn" onClick={() => setUploadOpen(true)}>
