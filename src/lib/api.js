@@ -117,7 +117,8 @@ export const api = {
   records: (params) => get(`/records?${query(params)}`),
   sections: (params) => get(`/sections?${query(params)}`),
   search: (text) => get(`/students/search?q=${encodeURIComponent(text)}`),
-  student: (rollNo) => get(`/students/${encodeURIComponent(rollNo)}`),
+  student: (rollNo, date) =>
+    get(`/students/${encodeURIComponent(rollNo)}${date ? `?date=${encodeURIComponent(date)}` : ''}`),
   addStudent: (payload) => post('/students', payload),
   updateStudent: (rollNo, payload) =>
     send(`/students/${encodeURIComponent(rollNo)}`, 'PUT', payload),

@@ -280,12 +280,13 @@ export default function StudentIdScan({ date, onClose, onDone }) {
   const reloadProfile = async () => {
     if (!profile) return
     try {
-      const refreshed = await api.student(profile.student.rollNo)
+      const refreshed = await api.student(profile.student.rollNo, date)
       setProfile((current) => ({
         ...current,
         ...refreshed,
         student: refreshed.student || current.student,
       }))
+      if (typeof refreshed.ncCount === 'number') setNcCount(refreshed.ncCount)
     } catch {
       // The action already went through; the profile keeps its old list.
     }
@@ -295,6 +296,8 @@ export default function StudentIdScan({ date, onClose, onDone }) {
     const student = res.student
     if (!student) return
     setProfile({ ...res, student })
+    // Every NC still standing for the student, so the count matches what a
+    // reduce can take away.
     setNcCount(Number(res.ncCount) || 0)
     setFields({
       rollNo: student.rollNo,
@@ -304,14 +307,6 @@ export default function StudentIdScan({ date, onClose, onDone }) {
     setPhase('profile')
     setStatus('')
     setCandidates([])
-    // The student's live NC count.
-    try {
-      const section = await api.ncSectionStudents(date, student.grade, student.section)
-      const mine = (section.students || []).find((row) => row.rollNo === student.rollNo)
-      if (mine) setNcCount(Number(mine.ncCount) || 0)
-    } catch {
-      // The profile still opens with the count it already had.
-    }
     // The school's lists are loaded once per dialog; a failed load is retried
     // from the profile's own Retry button.
     if (settingsState !== 'ready') await loadSettings()
@@ -327,7 +322,7 @@ export default function StudentIdScan({ date, onClose, onDone }) {
     setError('')
     setCandidates([])
     try {
-      const res = await api.student(rollNo)
+      const res = await api.student(rollNo, date)
       await openProfile(res)
     } catch {
       const list = await searchByName(name)
@@ -383,15 +378,15 @@ export default function StudentIdScan({ date, onClose, onDone }) {
     setBusy('reduce')
     setError('')
     try {
-      const res = await api.reduceNc({
+      await api.reduceNc({
         date,
         grade: profile.student.grade,
         section: profile.student.section,
         rollNo: profile.student.rollNo,
         count,
       })
-      setNcCount(Number(res.remaining) || 0)
       setReduceCount('1')
+      await reloadProfile()
       result(`${count} NC${count === 1 ? '' : 's'} reduced for ${profile.student.name}.`)
     } catch (err) {
       setError(err.message)
