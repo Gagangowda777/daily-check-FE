@@ -6,8 +6,11 @@ const MAX_FRAME_EDGE = 1400
 
 const classLabelOfStudent = (student) => classLabelOf(student.grade, student.section)
 
-// A frame of the card, scaled to a readable size before it is read.
-const scaledCanvas = (source, width, height) => {
+// A frame of the card, scaled to a readable size before it is read; the
+// camera and a picked photo both go through it.
+const frameOf = (source) => {
+  const width = source.videoWidth || source.naturalWidth
+  const height = source.videoHeight || source.naturalHeight
   const scale = Math.min(1, MAX_FRAME_EDGE / Math.max(width, height))
   const canvas = document.createElement('canvas')
   canvas.width = Math.max(1, Math.round(width * scale))
@@ -15,8 +18,6 @@ const scaledCanvas = (source, width, height) => {
   canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height)
   return canvas
 }
-
-const frameOf = (video) => scaledCanvas(video, video.videoWidth, video.videoHeight)
 
 const loadImage = (file) =>
   new Promise((resolve, reject) => {
@@ -55,6 +56,21 @@ const readBarcode = async (canvas) => {
   }
 }
 
+// When the Settings lists are missing the actions are disabled rather than
+// sent with a guessed reason the backend would reject.
+const SettingsMissing = ({ state, onRetry, what }) => (
+  <div className="de-scan-row">
+    <span className="de-repeat-meta">
+      {state === 'loading'
+        ? `Loading the ${what} from Settings…`
+        : `The ${what} are not loaded, so nothing is sent.`}
+    </span>
+    <button type="button" className="de-btn" disabled={state === 'loading'} onClick={onRetry}>
+      {state === 'loading' ? 'Loading…' : 'Retry Settings'}
+    </button>
+  </div>
+)
+
 // The scan-and-upload button beside Bulk upload. The camera reads the card,
 // the roll number finds the student, and the profile opens with the actions
 // the coordinator needs on the spot: give or reduce NCs, and put an exit or
@@ -75,6 +91,9 @@ export default function StudentIdScan({ date, onClose, onDone }) {
   const [profile, setProfile] = useState(null)
   const [ncCount, setNcCount] = useState(0)
   const [settings, setSettings] = useState({ exitReasons: [], entrySubjects: [] })
+  // 'idle' until the profile asks for it; the restriction actions stay
+  // disabled unless it is ready, so a guessed reason is never sent.
+  const [settingsState, setSettingsState] = useState('idle')
   const [candidates, setCandidates] = useState([])
   const [busy, setBusy] = useState('')
   const [giveCount, setGiveCount] = useState('1')
@@ -158,6 +177,14 @@ export default function StudentIdScan({ date, onClose, onDone }) {
     return data?.text || ''
   }
 
+  // A barcode is exact, so it is used as it is; the printed text is read
+  // only when the frame carries no readable code.
+  const readCanvas = async (canvas) => {
+    const barcode = await readBarcode(canvas)
+    if (barcode && readRollNo(barcode)) return barcode
+    return (await readText(canvas)) || barcode
+  }
+
   const applyRead = async (text) => {
     const lines = tidy(text)
     if (lines.length === 0) {
@@ -188,9 +215,7 @@ export default function StudentIdScan({ date, onClose, onDone }) {
     setError('')
     setStatus('Reading the card…')
     try {
-      const barcode = await readBarcode(canvas)
-      const text = barcode && readRollNo(barcode) ? barcode : (await readText(canvas)) || barcode
-      await applyRead(text)
+      await applyRead(await readCanvas(canvas))
     } catch (err) {
       setError(err.message)
       setStatus('Hold the ID card in the frame and tap Scan card.')
@@ -208,11 +233,7 @@ export default function StudentIdScan({ date, onClose, onDone }) {
     setError('')
     setStatus('Reading the photo…')
     try {
-      const image = await loadImage(file)
-      const canvas = scaledCanvas(image, image.naturalWidth, image.naturalHeight)
-      const barcode = await readBarcode(canvas)
-      const text = barcode && readRollNo(barcode) ? barcode : (await readText(canvas)) || barcode
-      await applyRead(text)
+      await applyRead(await readCanvas(frameOf(await loadImage(file))))
     } catch (err) {
       setError(err.message)
       setPhase('camera')
@@ -231,6 +252,36 @@ export default function StudentIdScan({ date, onClose, onDone }) {
     }
   }
 
+  // The school's exit reasons and pending subjects, only ever taken as read
+  // from Settings: a failed load leaves the actions disabled.
+  const loadSettings = async () => {
+    setSettingsState('loading')
+    try {
+      const loaded = await api.settings()
+      const reasons = loaded.exitReasons || []
+      setSettings({ exitReasons: reasons, entrySubjects: loaded.entrySubjects || [] })
+      setExitReason((current) => (reasons.includes(current) ? current : reasons[0] || ''))
+      setSettingsState('ready')
+    } catch (err) {
+      setSettingsState('error')
+      setError(`The Settings lists could not be loaded: ${err.message}`)
+    }
+  }
+
+  const reloadProfile = async () => {
+    if (!profile) return
+    try {
+      const refreshed = await api.student(profile.student.rollNo)
+      setProfile((current) => ({
+        ...current,
+        ...refreshed,
+        student: refreshed.student || current.student,
+      }))
+    } catch {
+      // The action already went through; the profile keeps its old list.
+    }
+  }
+
   const openProfile = async (res) => {
     const student = res.student
     if (!student) return
@@ -244,22 +295,17 @@ export default function StudentIdScan({ date, onClose, onDone }) {
     setPhase('profile')
     setStatus('')
     setCandidates([])
-    // The student's live NC count and the school's restriction lists.
+    // The student's live NC count.
     try {
-      const [section, loaded] = await Promise.all([
-        api.ncSectionStudents(date, student.grade, student.section).catch(() => null),
-        settings.exitReasons.length ? null : api.settings().catch(() => null),
-      ])
-      const mine = (section?.students || []).find((row) => row.rollNo === student.rollNo)
+      const section = await api.ncSectionStudents(date, student.grade, student.section)
+      const mine = (section.students || []).find((row) => row.rollNo === student.rollNo)
       if (mine) setNcCount(Number(mine.ncCount) || 0)
-      if (loaded) {
-        const reasons = loaded.exitReasons || []
-        setSettings({ exitReasons: reasons, entrySubjects: loaded.entrySubjects || [] })
-        setExitReason((current) => current || reasons[0] || '')
-      }
     } catch {
-      // The profile still opens; the actions that need the lists stay empty.
+      // The profile still opens with the count it already had.
     }
+    // The school's lists are loaded once per dialog; a failed load is retried
+    // from the profile's own Retry button.
+    if (settingsState !== 'ready') await loadSettings()
   }
 
   const find = async (rawRoll, name = fields.name) => {
@@ -347,8 +393,12 @@ export default function StudentIdScan({ date, onClose, onDone }) {
 
   const addExit = async () => {
     if (!profile) return
-    if (!exitReason) {
-      setError('Choose a reason for the exit restriction.')
+    if (settingsState !== 'ready') {
+      setError('The Settings list is not loaded, so nothing was sent. Retry it first.')
+      return
+    }
+    if (!exitReason || !settings.exitReasons.includes(exitReason)) {
+      setError('Choose a reason from the Settings list.')
       return
     }
     if (!exitUntilResolved && !exitEndDate) {
@@ -369,8 +419,7 @@ export default function StudentIdScan({ date, onClose, onDone }) {
         `Exit restriction on ${profile.student.name}: ${exitReason}` +
           (exitUntilResolved ? ' (until resolved).' : ` until ${exitEndDate}.`)
       )
-      const refreshed = await api.student(profile.student.rollNo)
-      setProfile((current) => ({ ...current, ...refreshed, student: refreshed.student || current.student }))
+      await reloadProfile()
     } catch (err) {
       setError(err.message)
     } finally {
@@ -387,8 +436,16 @@ export default function StudentIdScan({ date, onClose, onDone }) {
 
   const addEntry = async () => {
     if (!profile) return
+    if (settingsState !== 'ready') {
+      setError('The Settings list is not loaded, so nothing was sent. Retry it first.')
+      return
+    }
     if (entrySubjects.length === 0) {
       setError('Tick at least one pending subject.')
+      return
+    }
+    if (entrySubjects.some((subject) => !settings.entrySubjects.includes(subject))) {
+      setError('Pick the pending subjects from the Settings list.')
       return
     }
     setBusy('entry')
@@ -401,8 +458,7 @@ export default function StudentIdScan({ date, onClose, onDone }) {
       })
       result(`Entry restriction on ${profile.student.name}: ${entrySubjects.join(', ')}.`)
       setEntrySubjects([])
-      const refreshed = await api.student(profile.student.rollNo)
-      setProfile((current) => ({ ...current, ...refreshed, student: refreshed.student || current.student }))
+      await reloadProfile()
     } catch (err) {
       setError(err.message)
     } finally {
@@ -639,76 +695,92 @@ export default function StudentIdScan({ date, onClose, onDone }) {
 
             <div className="de-scan-action">
               <h5>Exit restriction</h5>
-              <div className="de-scan-row">
-                <select
-                  className="de-input"
-                  aria-label="Reason for the exit restriction"
-                  value={exitReason}
-                  onChange={(event) => setExitReason(event.target.value)}
-                >
-                  {(settings.exitReasons.length ? settings.exitReasons : ['Crossed 3 NCs']).map(
-                    (reason) => (
+              {settingsState === 'ready' ? (
+                <div className="de-scan-row">
+                  <select
+                    className="de-input"
+                    aria-label="Reason for the exit restriction"
+                    value={exitReason}
+                    onChange={(event) => setExitReason(event.target.value)}
+                  >
+                    {settings.exitReasons.map((reason) => (
                       <option key={reason} value={reason}>
                         {reason}
                       </option>
-                    )
-                  )}
-                </select>
-                <label className="de-scan-check">
-                  <input
-                    type="checkbox"
-                    checked={exitUntilResolved}
-                    onChange={(event) => setExitUntilResolved(event.target.checked)}
-                  />
-                  Until resolved
-                </label>
-                {!exitUntilResolved ? (
-                  <input
-                    className="de-input"
-                    type="date"
-                    aria-label="Exit restriction end date"
-                    value={exitEndDate}
-                    onChange={(event) => setExitEndDate(event.target.value)}
-                  />
-                ) : null}
-                <button
-                  type="button"
-                  className="de-btn"
-                  disabled={busy === 'exit'}
-                  onClick={addExit}
-                >
-                  {busy === 'exit' ? 'Saving…' : 'Give exit restriction'}
-                </button>
-              </div>
+                    ))}
+                  </select>
+                  <label className="de-scan-check">
+                    <input
+                      type="checkbox"
+                      checked={exitUntilResolved}
+                      onChange={(event) => setExitUntilResolved(event.target.checked)}
+                    />
+                    Until resolved
+                  </label>
+                  {!exitUntilResolved ? (
+                    <input
+                      className="de-input"
+                      type="date"
+                      aria-label="Exit restriction end date"
+                      value={exitEndDate}
+                      onChange={(event) => setExitEndDate(event.target.value)}
+                    />
+                  ) : null}
+                  <button
+                    type="button"
+                    className="de-btn"
+                    disabled={busy === 'exit'}
+                    onClick={addExit}
+                  >
+                    {busy === 'exit' ? 'Saving…' : 'Give exit restriction'}
+                  </button>
+                </div>
+              ) : (
+                <SettingsMissing
+                  state={settingsState}
+                  onRetry={loadSettings}
+                  what="exit reasons"
+                />
+              )}
             </div>
 
             <div className="de-scan-action">
               <h5>Entry restriction</h5>
-              <div className="de-scan-chips">
-                {(settings.entrySubjects || []).map((subject) => (
-                  <label
-                    key={subject}
-                    className={`de-scan-chip${entrySubjects.includes(subject) ? ' is-on' : ''}`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={entrySubjects.includes(subject)}
-                      onChange={() => toggleSubject(subject)}
-                    />
-                    {subject}
-                  </label>
-                ))}
-              </div>
-              <div className="de-scan-row">
-                <button
-                  type="button"
-                  className="de-btn"
-                  disabled={busy === 'entry'}
-                  onClick={addEntry}
-                >
-                  {busy === 'entry' ? 'Saving…' : 'Give entry restriction'}
-                </button>
-              </div>
+              {settingsState === 'ready' ? (
+                <>
+                  <div className="de-scan-chips">
+                    {settings.entrySubjects.map((subject) => (
+                      <label
+                        key={subject}
+                        className={`de-scan-chip${entrySubjects.includes(subject) ? ' is-on' : ''}`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={entrySubjects.includes(subject)}
+                          onChange={() => toggleSubject(subject)}
+                        />
+                        {subject}
+                      </label>
+                    ))}
+                  </div>
+                  <div className="de-scan-row">
+                    <button
+                      type="button"
+                      className="de-btn"
+                      disabled={busy === 'entry'}
+                      onClick={addEntry}
+                    >
+                      {busy === 'entry' ? 'Saving…' : 'Give entry restriction'}
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <SettingsMissing
+                  state={settingsState}
+                  onRetry={loadSettings}
+                  what="pending subjects"
+                />
+              )}
             </div>
 
             <div className="de-dialog-actions">
