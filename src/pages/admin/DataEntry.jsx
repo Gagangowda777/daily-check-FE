@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { api } from '../../lib/api.js'
 import { ExcelSheet } from '../../components/ExcelSheet.jsx'
 import ExcelBulkUpload from '../../components/ExcelBulkUpload.jsx'
+import StudentIdScan from '../../components/StudentIdScan.jsx'
 import '../../components/excel.css'
 import '../../dataentry.css'
 
@@ -101,6 +102,7 @@ export default function DataEntry({ date }) {
   const [ncReduceQty, setNcReduceQty] = useState({})
   const [ncReducing, setNcReducing] = useState('')
   const [uploadOpen, setUploadOpen] = useState(false)
+  const [scanOpen, setScanOpen] = useState(false)
   const bulkSeq = useRef(0)
   const [buses, setBuses] = useState([])
   const [busTimes, setBusTimes] = useState({})
@@ -819,9 +821,14 @@ export default function DataEntry({ date }) {
           reserveHeader
           meta={`${exitRows.length} row${exitRows.length === 1 ? '' : 's'}`}
           barStart={
-            <button type="button" className="de-btn" onClick={() => setUploadOpen(true)}>
-              Bulk upload
-            </button>
+            <div className="de-actions">
+              <button type="button" className="de-btn" onClick={() => setScanOpen(true)}>
+                Scan &amp; upload
+              </button>
+              <button type="button" className="de-btn" onClick={() => setUploadOpen(true)}>
+                Bulk upload
+              </button>
+            </div>
           }
           columns={[
             'Sl. No.',
@@ -899,9 +906,14 @@ export default function DataEntry({ date }) {
           reserveHeader
           meta={`${entryRows.length} row${entryRows.length === 1 ? '' : 's'}`}
           barStart={
-            <button type="button" className="de-btn" onClick={() => setUploadOpen(true)}>
-              Bulk upload
-            </button>
+            <div className="de-actions">
+              <button type="button" className="de-btn" onClick={() => setScanOpen(true)}>
+                Scan &amp; upload
+              </button>
+              <button type="button" className="de-btn" onClick={() => setUploadOpen(true)}>
+                Bulk upload
+              </button>
+            </div>
           }
           columns={['Sl. No.', 'Class', 'RN', 'Name', 'NOC Pending', { key: 'del', label: '' }]}
           toolbar={
@@ -1233,6 +1245,17 @@ export default function DataEntry({ date }) {
 
       {uploadOpen ? (
         <ExcelBulkUpload onClose={() => setUploadOpen(false)} onLoad={applyBulkUpload} />
+      ) : null}
+
+      {scanOpen ? (
+        <StudentIdScan
+          date={date}
+          onClose={() => setScanOpen(false)}
+          onDone={(message) => {
+            setNotice(message)
+            refresh()
+          }}
+        />
       ) : null}
 
       {duplicate ? (

@@ -249,6 +249,7 @@ export const api = {
   saveDataEntry: (payload) => post('/datasheet/entry', payload),
   dataEntryCarryOver: (payload) => post('/datasheet/carry-over', payload),
   saveNcSheet: (payload) => post('/datasheet/nc', payload),
+  giveNcStudent: (payload) => post('/datasheet/nc/give', payload),
   reduceNc: (payload) => post('/datasheet/nc/reduce', payload),
 
   settings: () => get('/settings'),

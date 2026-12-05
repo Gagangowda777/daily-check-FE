@@ -559,3 +559,191 @@
   display: flex;
   justify-content: flex-end;
 }
+
+/* Scanning a student ID card: the camera, what it read, and the profile
+   with the actions the coordinator takes on the spot. */
+.de-dialog.de-scan {
+  width: min(620px, 100%);
+}
+
+.de-scan-stage {
+  position: relative;
+  overflow: hidden;
+  min-height: 180px;
+  background: #0f172a;
+  border-radius: 10px;
+}
+
+.de-scan-video {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  object-fit: cover;
+}
+
+.de-scan-hint {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #e2e8f2;
+  background: rgba(15, 23, 42, 0.72);
+}
+
+.de-scan-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.de-scan-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.de-scan-text {
+  max-height: 110px;
+  margin: 0;
+  overflow-y: auto;
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #475467;
+  background: #f7f9fc;
+  border: 1px solid #e6ecf6;
+  border-radius: 8px;
+  white-space: pre-wrap;
+}
+
+.de-scan-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: #f7f9fc;
+  border: 1px solid #e6ecf6;
+  border-radius: 10px;
+}
+
+.de-scan-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #ffffff;
+  background: #1d4ed8;
+  border-radius: 50%;
+}
+
+.de-scan-profile h4 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.de-scan-profile p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.de-scan-restrictions {
+  color: #b45309;
+}
+
+.de-scan-action {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid #e2e8f2;
+  border-radius: 10px;
+}
+
+.de-scan-action h5 {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #475467;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.de-scan-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.de-scan-row .de-input {
+  width: auto;
+  min-width: 130px;
+}
+
+.de-scan-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+  white-space: nowrap;
+}
+
+.de-scan-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.de-scan-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #334155;
+  background: #ffffff;
+  border: 1px solid #d3ddeb;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.de-scan-chip input {
+  width: 13px;
+  height: 13px;
+  accent-color: #1d4ed8;
+}
+
+.de-scan-chip.is-on {
+  color: #1d4ed8;
+  background: #eef4ff;
+  border-color: #bfd3fb;
+}
+
+@media (max-width: 560px) {
+  .de-scan-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
