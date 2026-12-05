@@ -620,21 +620,6 @@
   letter-spacing: 0.03em;
 }
 
-.de-scan-text {
-  max-height: 110px;
-  margin: 0;
-  overflow-y: auto;
-  padding: 8px 10px;
-  font-family: inherit;
-  font-size: 11px;
-  line-height: 1.5;
-  color: #475467;
-  background: #f7f9fc;
-  border: 1px solid #e6ecf6;
-  border-radius: 8px;
-  white-space: pre-wrap;
-}
-
 .de-scan-profile {
   display: flex;
   align-items: center;

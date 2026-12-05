@@ -34,19 +34,23 @@ const loadImage = (file) =>
     image.src = url
   })
 
+const BARCODE_FORMATS = [
+  'qr_code', 'code_128', 'code_39', 'code_93', 'codabar',
+  'itf', 'pdf417', 'data_matrix', 'ean_13', 'upc_a', 'upc_e',
+]
+let barcodeFormats = null
+
 // A barcode or QR on the card is read by the browser itself when it can.
 const readBarcode = async (canvas) => {
   const Detector = window.BarcodeDetector
   if (!Detector) return ''
   try {
-    const supported = await Detector.getSupportedFormats()
-    const wanted = [
-      'qr_code', 'code_128', 'code_39', 'code_93', 'codabar',
-      'itf', 'pdf417', 'data_matrix', 'ean_13', 'upc_a', 'upc_e',
-    ]
-    const formats = wanted.filter((format) => supported.includes(format))
-    if (formats.length === 0) return ''
-    const codes = await new Detector({ formats }).detect(canvas)
+    if (!barcodeFormats) {
+      const supported = await Detector.getSupportedFormats()
+      barcodeFormats = BARCODE_FORMATS.filter((format) => supported.includes(format))
+    }
+    if (barcodeFormats.length === 0) return ''
+    const codes = await new Detector({ formats: barcodeFormats }).detect(canvas)
     return codes
       .map((code) => code.rawValue)
       .filter(Boolean)
@@ -87,9 +91,7 @@ export default function StudentIdScan({ date, onClose, onDone }) {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [fields, setFields] = useState({ rollNo: '', name: '', classLabel: '' })
-  const [scanned, setScanned] = useState([])
   const [profile, setProfile] = useState(null)
-  const [ncCount, setNcCount] = useState(0)
   const [settings, setSettings] = useState({ exitReasons: [], entrySubjects: [] })
   // 'idle' until the profile asks for it; the restriction actions stay
   // disabled unless it is ready, so a guessed reason is never sent.
@@ -186,11 +188,9 @@ export default function StudentIdScan({ date, onClose, onDone }) {
   }
 
   const applyRead = async (text) => {
-    const lines = tidy(text)
-    if (lines.length === 0) {
+    if (tidy(text).length === 0) {
       throw new Error('Nothing was read from the card. Move closer and try again.')
     }
-    setScanned(lines)
     setError('')
     const card = readCard(text)
     setFields(card)
@@ -210,7 +210,6 @@ export default function StudentIdScan({ date, onClose, onDone }) {
     failure = ''
   ) => {
     stopCamera()
-    setScanned([])
     setFields({ rollNo: '', name: '', classLabel: '' })
     setPhase('review')
     setStatus(message)
@@ -286,7 +285,6 @@ export default function StudentIdScan({ date, onClose, onDone }) {
         ...refreshed,
         student: refreshed.student || current.student,
       }))
-      if (typeof refreshed.ncCount === 'number') setNcCount(refreshed.ncCount)
     } catch {
       // The action already went through; the profile keeps its old list.
     }
@@ -296,14 +294,6 @@ export default function StudentIdScan({ date, onClose, onDone }) {
     const student = res.student
     if (!student) return
     setProfile({ ...res, student })
-    // Every NC still standing for the student, so the count matches what a
-    // reduce can take away.
-    setNcCount(Number(res.ncCount) || 0)
-    setFields({
-      rollNo: student.rollNo,
-      name: student.name,
-      classLabel: classLabelOfStudent(student),
-    })
     setPhase('profile')
     setStatus('')
     setCandidates([])
@@ -339,7 +329,6 @@ export default function StudentIdScan({ date, onClose, onDone }) {
 
   const retryCamera = () => {
     setError('')
-    setScanned([])
     setNotice('')
     setPhase('camera')
     setCameraKey((key) => key + 1)
@@ -363,7 +352,7 @@ export default function StudentIdScan({ date, onClose, onDone }) {
         count,
         reason: giveReason.trim(),
       })
-      setNcCount(Number(res.ncCount) || ncCount + count)
+      setProfile((current) => ({ ...current, ncCount: Number(res.ncCount) || count }))
       result(`${count} NC${count === 1 ? '' : 's'} given to ${profile.student.name}.`)
     } catch (err) {
       setError(err.message)
@@ -471,6 +460,8 @@ export default function StudentIdScan({ date, onClose, onDone }) {
   }
 
   const student = profile?.student || null
+  // Every NC still standing, so the count matches what a reduce can take away.
+  const ncCount = Number(profile?.ncCount) || 0
   const initials = student
     ? String(student.name || '')
         .split(/\s+/)
@@ -596,10 +587,6 @@ export default function StudentIdScan({ date, onClose, onDone }) {
               </ul>
             ) : null}
 
-            {scanned.length ? (
-              <pre className="de-scan-text">{scanned.join('\n')}</pre>
-            ) : null}
-
             <div className="de-dialog-actions">
               <button type="button" className="de-btn" onClick={retryCamera}>
                 Scan again
@@ -625,7 +612,7 @@ export default function StudentIdScan({ date, onClose, onDone }) {
               <div>
                 <h4>{student.name}</h4>
                 <p>
-                  {student.rollNo} · {fields.classLabel} · {ncCount} NC
+                  {student.rollNo} · {classLabelOfStudent(student)} · {ncCount} NC
                   {ncCount === 1 ? '' : 's'}
                 </p>
                 <p className="de-scan-restrictions">
