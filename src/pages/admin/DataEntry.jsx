@@ -150,6 +150,9 @@ export default function DataEntry({ date }) {
   const [carryBusy, setCarryBusy] = useState(false)
   const skipDirty = useRef(true)
   const freshRolls = useRef({ exit: [], entry: [] })
+  // The CC NC sheet as the server last reported it, by section, so a reload
+  // after an NC action keeps the ticks that were not saved yet.
+  const ncSaved = useRef({})
 
   useEffect(() => {
     if (skipDirty.current) {
@@ -161,38 +164,47 @@ export default function DataEntry({ date }) {
 
   // The sheet and the bus log load as separate requests: the table never waits
   // for the transport list, and a save reloads only the sheet it changed.
-  const applySheet = (sheet) => {
+  // A save only reloads the sheet it wrote, so unsaved rows on the other
+  // tabs are never thrown away; the first load of a day still replaces all.
+  // `ncSaved` keeps the last server state so a refresh can carry the
+  // coordinator's unsaved ticks on the CC NC sheet over it.
+  const applySheet = (sheet, only = 'all') => {
     skipDirty.current = true
+    // What the server just sent is the saved state, so the sheet is clean.
     setDirty(false)
-    setExitRows(
-      savedRowsLast(
-        (sheet.exit || []).map((row) => ({
-          key: row.rollNo,
-          rollNo: row.rollNo,
-          name: row.name,
-          classLabel: row.classLabel,
-          reason: row.restrictionReason || '',
-          status: row.status || 'pending',
-          saved: true,
-        })),
-        freshRolls.current.exit
+    if (only === 'all' || only === 'exit') {
+      setExitRows(
+        savedRowsLast(
+          (sheet.exit || []).map((row) => ({
+            key: row.rollNo,
+            rollNo: row.rollNo,
+            name: row.name,
+            classLabel: row.classLabel,
+            reason: row.restrictionReason || '',
+            status: row.status || 'pending',
+            saved: true,
+          })),
+          freshRolls.current.exit
+        )
       )
-    )
-    setEntryRows(
-      savedRowsLast(
-        (sheet.entry || []).map((row) => ({
-          key: row.rollNo,
-          rollNo: row.rollNo,
-          name: row.name,
-          classLabel: row.classLabel,
-          subjects: row.subjects || '',
-          saved: true,
-        })),
-        freshRolls.current.entry
+    }
+    if (only === 'all' || only === 'entry') {
+      setEntryRows(
+        savedRowsLast(
+          (sheet.entry || []).map((row) => ({
+            key: row.rollNo,
+            rollNo: row.rollNo,
+            name: row.name,
+            classLabel: row.classLabel,
+            subjects: row.subjects || '',
+            saved: true,
+          })),
+          freshRolls.current.entry
+        )
       )
-    )
-    setNcValues(
-      Object.fromEntries(
+    }
+    if (only === 'all' || only === 'nc') {
+      const nextNc = Object.fromEntries(
         (sheet.nc || []).map((row) => [
           `${row.grade}:${row.section}`,
           {
@@ -202,9 +214,36 @@ export default function DataEntry({ date }) {
           },
         ])
       )
-    )
-    setRemoved({ exit: [], entry: [] })
-    setLoadedKey(date)
+      setNcValues((current) => {
+        if (only === 'all') {
+          ncSaved.current = Object.fromEntries(
+            Object.entries(nextNc).map(([key, value]) => [key, new Set(parseRollNos(value.students))])
+          )
+          return nextNc
+        }
+        // Keep the ticks the coordinator added but has not saved yet.
+        const saved = ncSaved.current
+        const merged = { ...nextNc }
+        for (const [key, value] of Object.entries(current)) {
+          const fresh = nextNc[key]
+          if (!fresh) continue
+          const known = saved[key] || new Set()
+          const extra = parseRollNos(value.students).filter((roll) => !known.has(roll))
+          if (!extra.length) continue
+          merged[key] = {
+            ...fresh,
+            students: [...new Set([...parseRollNos(fresh.students), ...extra])].join(', '),
+          }
+        }
+        ncSaved.current = Object.fromEntries(
+          Object.entries(nextNc).map(([key, value]) => [key, new Set(parseRollNos(value.students))])
+        )
+        return merged
+      })
+    }
+    if (only === 'all') setRemoved({ exit: [], entry: [] })
+    else setRemoved((current) => ({ ...current, [only]: [] }))
+    if (only === 'all') setLoadedKey(date)
   }
 
   const applyTransport = (transport) => {
@@ -215,7 +254,7 @@ export default function DataEntry({ date }) {
   }
 
   // Only the sheet is reloaded after a save; the bus log is left as it is.
-  const loadSheet = async () => applySheet(await api.dataEntry(date))
+  const loadSheet = async (only = 'all') => applySheet(await api.dataEntry(date), only)
 
   const loadTransport = async () => {
     setBusLoading(true)
@@ -265,9 +304,9 @@ export default function DataEntry({ date }) {
   }, [date])
 
   // Reloads just the sheet a save changed, and keeps its failure message.
-  const refresh = async (what = 'sheet') => {
+  const refresh = async (what = 'sheet', only = 'all') => {
     try {
-      await (what === 'transport' ? loadTransport() : loadSheet())
+      await (what === 'transport' ? loadTransport() : loadSheet(only))
     } catch (err) {
       setError(err.message)
     }
@@ -421,8 +460,14 @@ export default function DataEntry({ date }) {
         ...freshRolls.current,
         [sheet]: [...new Set([...freshRolls.current[sheet], ...addedRolls])],
       }
+      // Cleared rows are counted apart, so the notice never claims a row is
+      // saved when it has just been taken off the register.
+      const parts = []
+      if (res.saved) parts.push(`${res.saved} row${res.saved === 1 ? '' : 's'} saved`)
+      if (res.cleared) parts.push(`${res.cleared} row${res.cleared === 1 ? '' : 's'} removed`)
       setNotice(
-        `${res.saved} row${res.saved === 1 ? '' : 's'} saved to the register for ${prettyDate(date)}.` +
+        (parts.length ? parts.join(' · ') : 'No rows changed') +
+          ` for ${prettyDate(date)}.` +
           (res.late ? ` Saved after the ${res.cutoff} am deadline.` : '')
       )
       if (res.repeats?.length) {
@@ -440,7 +485,7 @@ export default function DataEntry({ date }) {
             res.errors.map((item) => `${item.rollNo}: ${item.error}`).join('; ')
         )
       }
-      await refresh()
+      await refresh('sheet', sheet)
       return true
     } catch (err) {
       setError(err.message)
@@ -489,7 +534,7 @@ export default function DataEntry({ date }) {
     try {
       const res = await api.saveNcSheet({ date, rows })
       setNotice(`${res.saved} section row${res.saved === 1 ? '' : 's'} saved for ${prettyDate(date)}.`)
-      await refresh()
+      await refresh('sheet', 'nc')
       return true
     } catch (err) {
       setError(err.message)
@@ -525,7 +570,17 @@ export default function DataEntry({ date }) {
       setCarryOpen(false)
       setCarryNotes({})
       setCarryPicks({})
-      await refresh()
+      await refresh('sheet', 'exit')
+      // The pop-up lists who is left on the day, so its payload is fetched
+      // again: keeping the old one would make a removed row impossible to
+      // tick back on until the page was reloaded.
+      try {
+        const fresh = await api.dataEntryCarryOver({ date })
+        setCarry(fresh?.items?.length ? fresh : null)
+      } catch {
+        // The save already went through; a failed refetch must not hide the
+        // list behind the toolbar button.
+      }
       const parts = []
       if (added) parts.push(`${added} row${added === 1 ? '' : 's'} added to today's sheet`)
       if (dropped) parts.push(`${dropped} row${dropped === 1 ? '' : 's'} taken off today's sheet`)
@@ -594,7 +649,7 @@ export default function DataEntry({ date }) {
         delete next[student.rollNo]
         return next
       })
-      await refresh()
+      await refresh('sheet', 'nc')
       await loadNcRoster(grade, section)
     } catch (err) {
       setError(err.message)
@@ -651,7 +706,13 @@ export default function DataEntry({ date }) {
       setNotice(
         `${selected.length} student${selected.length === 1 ? '' : 's'} saved with NCs for ${classLabelOf(grade, section)}.`
       )
-      await refresh()
+      // What was just saved is the new server state, so the next reload does
+      // not mistake the saved ticks for unsaved ones.
+      ncSaved.current = {
+        ...ncSaved.current,
+        [`${grade}:${section}`]: new Set(selected),
+      }
+      await refresh('sheet', 'nc')
     } catch (err) {
       setError(err.message)
     } finally {

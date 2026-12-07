@@ -167,7 +167,7 @@ export default function Dashboard({ session, route, onSignOut }) {
             </button>
           </div>
 
-          {page === 'inbox' ? null : (
+          {page === 'inbox' || page === 'data-entry' ? null : (
             <>
           <div className="pills" role="group" aria-label="Grade filter">
                 {GRADES.map((item) => (
@@ -207,10 +207,10 @@ export default function Dashboard({ session, route, onSignOut }) {
                       </option>
                     ))}
               </select>
-
-          <StudentSearch />
             </>
           )}
+
+          {page === 'inbox' ? null : <StudentSearch />}
         </div>
       </section>
       )}
