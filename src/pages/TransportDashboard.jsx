@@ -199,13 +199,16 @@ export default function TransportDashboard({ session, route, onSignOut }) {
                                   type="button"
                                   className="tap"
                                   disabled={busy === `arrive-${bus.route}`}
-                                  onClick={() =>
-                                    run(
+                                  onClick={() => {
+                                    // One clock read, so the notice names the same
+                                    // minute the arrival was saved with.
+                                    const at = nowClock()
+                                    return run(
                                       `arrive-${bus.route}`,
-                                      () => api.transportArrive(bus.route, { time: nowClock() }),
-                                      `${bus.route} logged as arrived at ${nowClock()}.`
+                                      () => api.transportArrive(bus.route, { time: at }),
+                                      `${bus.route} logged as arrived at ${at}.`
                                     )
-                                  }
+                                  }}
                                 >
                                   Mark arrived
                                 </button>
