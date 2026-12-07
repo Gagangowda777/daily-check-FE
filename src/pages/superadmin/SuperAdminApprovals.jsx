@@ -132,7 +132,7 @@ export default function SuperAdminApprovals({ date, query = '', grade = 'ALL' })
           onClick={() => setFocus(focus === 'ready' ? '' : 'ready')}
         />
         <Stat
-          label="Approved today"
+          label="Approved"
           value={loading ? '-' : summary.approved}
           note={`${summary.withUploads} section(s) uploaded`}
           accent="approved"

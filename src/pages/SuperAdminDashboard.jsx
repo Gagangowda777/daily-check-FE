@@ -92,7 +92,12 @@ export default function SuperAdminDashboard({ session, route, onSignOut }) {
   const subtitle = (
     <span className="page-meta">
       <span>
-        {!review && (page === 'inbox' || page === 'transport' || page === 'students')
+        {!review &&
+        (page === 'inbox' ||
+          page === 'transport' ||
+          page === 'students' ||
+          page === 'extra-report' ||
+          page === 'announcement')
           ? meta.subtitle
           : `${formatDate(review ? reviewDate : date)} · ${meta.subtitle}`}
       </span>

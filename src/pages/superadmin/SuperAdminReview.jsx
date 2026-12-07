@@ -104,7 +104,13 @@ export default function SuperAdminReview({ grade, section, date }) {
         <a className="sa-back" href={back}>
           ← Final approval
         </a>
-        <p className="empty">Loading the uploaded day…</p>
+        {error ? (
+          <div className="banner" role="alert">
+            {error}
+          </div>
+        ) : (
+          <p className="empty">Loading the uploaded day…</p>
+        )}
       </div>
     )
   }
@@ -142,7 +148,9 @@ export default function SuperAdminReview({ grade, section, date }) {
             {prettyDate(date)} · {row.rowCount} row{row.rowCount === 1 ? '' : 's'} from the
             coordinator
             {row.teacherAcknowledged
-              ? ` · acknowledged by ${row.acknowledgedBy || 'the class teacher'} at ${row.acknowledgedAt}`
+              ? ` · acknowledged by ${row.acknowledgedBy || 'the class teacher'}${
+                  row.acknowledgedAt ? ` at ${row.acknowledgedAt}` : ''
+                }`
               : ''}
           </p>
         </div>
@@ -152,7 +160,7 @@ export default function SuperAdminReview({ grade, section, date }) {
       </div>
 
       <div className="stat-grid">
-        <Stat label="Admin rows" value={row.rowCount} note="Uploaded today" />
+        <Stat label="Admin rows" value={row.rowCount} note="On this date" />
         <Stat
           label="Present"
           value={row.attendance.present}
@@ -207,7 +215,7 @@ export default function SuperAdminReview({ grade, section, date }) {
                 <p className="t-row-sub">
                   {row.ncCount
                     ? `The NC tracker shows ${row.ncCount} NC(s) for the section, but no student is individually flagged.`
-                    : 'No student carries an NC today.'}
+                    : 'No student carries an NC on this date.'}
                 </p>
               ) : (
                 <>
