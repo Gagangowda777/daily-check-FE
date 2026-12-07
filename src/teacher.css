@@ -266,6 +266,21 @@
   max-width: 110px;
 }
 
+/* The NE checkbox sits inline with the count it belongs to. */
+.t-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.t-check input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
 /* Who the NC count came from, listed under the tracker. */
 .nc-list {
   display: flex;

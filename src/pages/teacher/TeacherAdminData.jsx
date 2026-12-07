@@ -3,8 +3,8 @@ import { api } from '../../lib/api.js'
 import { ExcelSheet } from '../../components/ExcelSheet.jsx'
 
 // The coordinator enters the day's restrictions in the admin Data entry
-// screen. The class teacher reads them out in class, acknowledges receipt of
-// exactly that upload, then sets each student's status straight from the sheet.
+// screen. The class teacher reads them out in class, then sets each student's
+// status straight from the row the coordinator uploaded.
 const STATUS_LABELS = {
   pending: 'Pending',
   acknowledged: 'Acknowledged',
@@ -56,7 +56,15 @@ export default function TeacherAdminData({ data, grade, section, date, busy, run
                   grade,
                   section,
                   date,
-                  cleared: row.subjects || [],
+                  // Resolving from the dropdown means every subject shown on the
+                  // row is cleared; a row that only carries a joined reason has
+                  // no subject list yet, so it is read from that text.
+                  cleared: row.subjects?.length
+                    ? row.subjects
+                    : String(row.detail || '')
+                        .split(',')
+                        .map((subject) => subject.trim())
+                        .filter((subject) => subject && subject !== 'All subjects'),
                 })
 
     await run(id, call, `${row.name} marked ${STATUS_LABELS[next].toLowerCase()}.`)

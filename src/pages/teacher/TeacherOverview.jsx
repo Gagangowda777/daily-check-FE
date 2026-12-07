@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { api } from '../../lib/api.js'
 import { routeHref } from '../../lib/router.js'
 
 // The class teacher's landing screen: today's numbers for the section, each
@@ -10,7 +12,7 @@ const Stat = ({ label, value, note, tone }) => (
   </div>
 )
 
-export default function TeacherOverview({ data }) {
+export default function TeacherOverview({ data, grade, section, date, busy, run }) {
   const summary = data.attendance?.summary || { present: 0, absent: 0, late: 0, nc: 0 }
   const roster = (data.attendance?.rows || []).length
   const ncStudents = Array.isArray(data.nc.students)
@@ -19,8 +21,15 @@ export default function TeacherOverview({ data }) {
   const exitOpen = (data.exit || []).filter((row) =>
     ['pending', 'acknowledged'].includes(row.status)
   ).length
-  const adminRows = data.adminData?.rows?.length || 0
-  const adminAcknowledged = data.adminData?.acknowledgedCount || 0
+  const adminRows = data.adminData?.rows || []
+  // Every uploaded row is set from its own dropdown, so the count of rows
+  // still pending is what needs attention here.
+  const adminPending = adminRows.filter(
+    (row) => !row.status || row.status === 'pending'
+  ).length
+  const closedAt = data.check?.submittedAt || null
+  const [messageType, setMessageType] = useState('update')
+  const sentMessage = data.message || null
 
   const rows = [
     {
@@ -67,11 +76,13 @@ export default function TeacherOverview({ data }) {
       key: 'admin-data',
       label: 'Admin data',
       href: routeHref('teacher/admin-data'),
-      value: `${adminRows} rows`,
-      detail: data.adminData?.announcedAt
-        ? `${adminAcknowledged} acknowledged`
-        : 'Not announced yet',
-      tone: adminRows ? undefined : 'ok',
+      value: `${adminRows.length} rows`,
+      detail: !adminRows.length
+        ? 'Nothing uploaded'
+        : adminPending
+          ? `${adminPending} still pending`
+          : 'All set',
+      tone: adminPending ? 'alert' : 'ok',
     },
   ]
 
@@ -125,6 +136,70 @@ export default function TeacherOverview({ data }) {
               </li>
             ))}
           </ul>
+        </div>
+      </section>
+
+      {/* The day is closed once the attendance, the daily NC count with its NE
+          update and the class leader message are all done; the leader and the
+          super admin sheets read the closed time from here. */}
+      <section className="t-card">
+        <div className="t-card-head">
+          <h2>Daily check</h2>
+          <span className={`t-count${closedAt ? ' is-ok' : ' is-alert'}`}>
+            {closedAt ? `Closed ${closedAt}` : 'Open'}
+          </span>
+        </div>
+        <div className="t-body">
+          <p className="t-row-sub">
+            Close the day when attendance, the NC count and the class leader message are
+            done.
+          </p>
+          <div className="t-inline">
+            <select
+              className="form-input"
+              aria-label="Class leader message type"
+              value={messageType}
+              disabled={Boolean(closedAt)}
+              onChange={(event) => setMessageType(event.target.value)}
+            >
+              <option value="update">Update</option>
+              <option value="authorized-exit">Authorized exit</option>
+            </select>
+            <button
+              type="button"
+              className="tap is-quiet"
+              disabled={Boolean(closedAt) || busy === 'send-message'}
+              onClick={() =>
+                run(
+                  'send-message',
+                  () => api.teacherMessage({ grade, section, date, type: messageType }),
+                  `Message sent to the ${data.label} class leader.`
+                )
+              }
+            >
+              {busy === 'send-message' ? 'Sending…' : 'Send to class leader'}
+            </button>
+          </div>
+          <p className="t-row-sub">
+            {sentMessage
+              ? `Last message: ${sentMessage.title} at ${sentMessage.sentAt}` +
+                (sentMessage.seenAt ? ' · seen' : ' · not seen yet')
+              : 'No message sent today.'}
+          </p>
+          <button
+            type="button"
+            className="tap"
+            disabled={Boolean(closedAt) || busy === 'check-close'}
+            onClick={() =>
+              run(
+                'check-close',
+                () => api.teacherClose({ grade, section, date }),
+                `Daily check closed for ${data.label}.`
+              )
+            }
+          >
+            {busy === 'check-close' ? 'Closing…' : closedAt ? 'Day closed' : 'Close the day'}
+          </button>
         </div>
       </section>
     </>

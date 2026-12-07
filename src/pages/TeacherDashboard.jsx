@@ -28,7 +28,7 @@ const todayIso = () => new Date().toLocaleDateString('en-CA')
 const PAGE_META = {
   overview: { title: 'Overview', subtitle: 'Your section at a glance' },
   attendance: { title: 'Attendance', subtitle: 'Present, absent or late. Absences carry forward' },
-  'admin-data': { title: 'Admin data', subtitle: 'Announce and acknowledge the coordinator’s upload' },
+  'admin-data': { title: 'Admin data', subtitle: 'Set the status for each row the coordinator uploaded' },
   buses:{ title: 'Late bus arrivals', subtitle: 'Students whose bus reached after the cut-off' },
   nc: { title: 'NC tracker', subtitle: 'Daily NC count and NE update' },
   announcement: { title: 'Announcement', subtitle: 'Announcements for the school' },
@@ -212,7 +212,14 @@ export default function TeacherDashboard({ session, route, onSignOut }) {
         ) : page === 'announcement' ? (
           <AnnouncementBoard readOnly />
         ) : (
-          <TeacherOverview data={data} />
+          <TeacherOverview
+            data={data}
+            grade={grade}
+            section={section}
+            date={date}
+            busy={busy}
+            run={run}
+          />
         )}
       </div>
     </Shell>
