@@ -318,6 +318,7 @@
   z-index: 80;
   padding: 4px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   background: #ffffff;
   border: 1px solid #d5dfec;
   border-radius: 8px;

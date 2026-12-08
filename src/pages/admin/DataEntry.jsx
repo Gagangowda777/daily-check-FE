@@ -164,15 +164,22 @@ function SheetSelect({
       if (event.target.closest?.('.de-picker')) return
       setOpen(false)
     }
+    // Scrolling inside the list is the list being read, not the page moving;
+    // only a scroll outside it has to close the menu.
+    const onScroll = (event) => {
+      const target = event.target
+      if (target instanceof Element && target.closest?.('.de-picker')) return
+      setOpen(false)
+    }
     document.addEventListener('mousedown', onDown)
     document.addEventListener('keydown', onKey)
     window.addEventListener('resize', close)
-    window.addEventListener('scroll', close, true)
+    window.addEventListener('scroll', onScroll, true)
     return () => {
       document.removeEventListener('mousedown', onDown)
       document.removeEventListener('keydown', onKey)
       window.removeEventListener('resize', close)
-      window.removeEventListener('scroll', close, true)
+      window.removeEventListener('scroll', onScroll, true)
     }
   }, [open])
 
