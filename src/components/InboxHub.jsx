@@ -17,10 +17,17 @@ const ADMIN_TABS = [
   ...TABS.slice(0, 2),
 ]
 
+const SUPERADMIN_TABS = [
+  ...TABS,
+  { id: 'update', label: 'Update' },
+  { id: 'authorized-exit', label: 'Authorized exit' },
+]
+
 export default function InboxHub({
   children,
   selectedSections = [],
   showAdminMessages = false,
+  messageTabsLast = false,
   canPostAnnouncement = false,
   canPostBroadcast = false,
   readTracking = false,
@@ -29,8 +36,9 @@ export default function InboxHub({
   announcementUploader = null,
   broadcastUploader = null,
 }) {
-  const [tab, setTab] = useState(showAdminMessages ? 'broadcast' : 'chats')
-  const tabs = (showAdminMessages ? ADMIN_TABS : TABS).filter(
+  const [tab, setTab] = useState(messageTabsLast ? 'chats' : showAdminMessages ? 'broadcast' : 'chats')
+  const tabOrder = messageTabsLast ? SUPERADMIN_TABS : showAdminMessages ? ADMIN_TABS : TABS
+  const tabs = tabOrder.filter(
     (item) =>
       (showBroadcast || item.id !== 'broadcast') &&
       (showAnnouncement || item.id !== 'announcement')
