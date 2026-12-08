@@ -129,6 +129,28 @@
   box-shadow: 0 0 0 3px rgba(79, 125, 240, 0.14);
 }
 
+.dc-form-field.dc-nc-confirm {
+  flex-direction: row;
+  align-items: center;
+  margin: 14px 0;
+  padding: 10px 12px;
+  background: #f8fafc;
+  border: 1px solid #dbe3f0;
+  border-radius: 9px;
+}
+
+.dc-nc-confirm span {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.dc-nc-confirm input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  accent-color: #1d4ed8;
+}
+
 .dc-form-error {
   margin: 12px 0;
   color: #b42318;

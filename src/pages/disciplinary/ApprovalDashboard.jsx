@@ -122,7 +122,7 @@ export default function ApprovalDashboard({ data, date, busy, run }) {
                     type="button"
                     className="tap is-good"
                     disabled={rowBusy}
-                    onClick={() => setActiveRow(row)}
+                    onClick={() => setActiveRow({ ...row, ncRelated: ncReason })}
                   >
                     {rowBusy ? 'Saving…' : row.approvalId ? 'Edit' : 'Submit'}
                   </button>
@@ -137,6 +137,7 @@ export default function ApprovalDashboard({ data, date, busy, run }) {
         <ApprovalForm
           row={activeRow}
           date={date}
+          ncRelated={activeRow.ncRelated}
           busy={busy === `approval-${activeRow.rollNo}`}
           run={run}
           onClose={() => setActiveRow(null)}
@@ -146,14 +147,19 @@ export default function ApprovalDashboard({ data, date, busy, run }) {
   )
 }
 
-function ApprovalForm({ row, date, busy, run, onClose }) {
+function ApprovalForm({ row, date, ncRelated, busy, run, onClose }) {
   const [uniqueId, setUniqueId] = useState(row.approvalId || '')
+  const [ncReducedConfirmed, setNcReducedConfirmed] = useState(false)
   const [error, setError] = useState('')
 
   const submit = async (event) => {
     event.preventDefault()
     if (!uniqueId.trim()) {
       setError('Enter the unique ID.')
+      return
+    }
+    if (ncRelated && !ncReducedConfirmed) {
+      setError('Confirm that you have reduced the NC.')
       return
     }
 
@@ -163,6 +169,7 @@ function ApprovalForm({ row, date, busy, run, onClose }) {
         api.disciplinarySubmitApproval(row.rollNo, {
           date,
           uniqueId: uniqueId.trim(),
+          ncReducedConfirmed,
         }),
       `Approval saved for ${row.name}.`
     )
@@ -199,10 +206,30 @@ function ApprovalForm({ row, date, busy, run, onClose }) {
             />
           </label>
 
+          {ncRelated ? (
+            <label className="dc-form-field dc-nc-confirm">
+              <span>
+                <input
+                  type="checkbox"
+                  checked={ncReducedConfirmed}
+                  onChange={(event) => {
+                    setNcReducedConfirmed(event.target.checked)
+                    setError('')
+                  }}
+                />
+                Have you reduced the NC?
+              </span>
+            </label>
+          ) : null}
+
           {error ? <p className="dc-form-error" role="alert">{error}</p> : null}
           <div className="dc-modal-actions">
             <button type="button" className="ghost-button" onClick={onClose}>Cancel</button>
-            <button type="submit" className="action-button" disabled={busy}>
+            <button
+              type="submit"
+              className="action-button"
+              disabled={busy || (ncRelated && !ncReducedConfirmed)}
+            >
               {busy ? 'Saving…' : 'Submit'}
             </button>
           </div>

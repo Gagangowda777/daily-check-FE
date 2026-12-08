@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import AnnouncementBoard from './AnnouncementBoard.jsx'
 import AdminLeaderMessages from './AdminLeaderMessages.jsx'
+import ChatInbox from './ChatInbox.jsx'
 import AdminTracking from '../pages/admin/AdminTracking.jsx'
 import './inboxhub.css'
 
@@ -23,9 +24,17 @@ const SUPERADMIN_TABS = [
   { id: 'authorized-exit', label: 'Authorized exit' },
 ]
 
+const LEADER_TABS = [
+  ...TABS,
+  { id: 'update', label: 'Update' },
+  { id: 'authorized-exit', label: 'Authorized exit' },
+]
+
 export default function InboxHub({
   children,
   selectedSections = [],
+  leaderInbox = false,
+  leaderEmail = '',
   showAdminMessages = false,
   messageTabsLast = false,
   canPostAnnouncement = false,
@@ -37,7 +46,13 @@ export default function InboxHub({
   broadcastUploader = null,
 }) {
   const [tab, setTab] = useState(messageTabsLast ? 'chats' : showAdminMessages ? 'broadcast' : 'chats')
-  const tabOrder = messageTabsLast ? SUPERADMIN_TABS : showAdminMessages ? ADMIN_TABS : TABS
+  const tabOrder = leaderInbox
+    ? LEADER_TABS
+    : messageTabsLast
+      ? SUPERADMIN_TABS
+      : showAdminMessages
+        ? ADMIN_TABS
+        : TABS
   const tabs = tabOrder.filter(
     (item) =>
       (showBroadcast || item.id !== 'broadcast') &&
@@ -66,6 +81,15 @@ export default function InboxHub({
       <div className="ih-pane" hidden={tab !== 'chats'}>
         {children}
       </div>
+
+      {leaderInbox && (tab === 'update' || tab === 'authorized-exit') ? (
+        <ChatInbox
+          role="leader"
+          leaderEmail={leaderEmail}
+          leaderMessageType={tab}
+          readOnlyInbox
+        />
+      ) : null}
 
       {tab === 'broadcast' ? (
         readTracking ? (

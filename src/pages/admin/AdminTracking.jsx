@@ -66,6 +66,7 @@ export default function AdminTracking({
   const [camera, setCamera] = useState(false)
   const [savingPhoto, setSavingPhoto] = useState(false)
   const fileInput = useRef(null)
+  const viewedPosts = useRef(new Set())
 
   useEffect(() => {
     let alive = true
@@ -112,7 +113,9 @@ export default function AdminTracking({
 
     // A class leader opening the post on the board has read it, so the admin
     // sheet records the class as having viewed it.
-    const read = leaderView
+    const shouldMarkViewed = leaderView && !viewedPosts.current.has(trackingKey)
+    if (shouldMarkViewed) viewedPosts.current.add(trackingKey)
+    const read = shouldMarkViewed
       ? api.viewAnnouncement(pickedItem.id).catch(() => null)
       : Promise.resolve(null)
 
@@ -144,6 +147,7 @@ export default function AdminTracking({
     : broadcastUploader
       ? classLabelFor(broadcastUploader)
       : ''
+  const myEmail = announcementUploader?.email || broadcastUploader?.email || ''
 
   const visible = useMemo(() => {
     const needle = text.trim().toLowerCase()
@@ -174,6 +178,17 @@ export default function AdminTracking({
   const ownKey = `${trackingKey}:${myLabel}`
   const proofDrafts = ownDraft.key === ownKey ? ownDraft.images : []
   const setProofDrafts = (images) => setOwnDraft({ key: ownKey, images })
+  const ownProofOwner = (email) =>
+    Boolean(myEmail && email && myEmail.toLowerCase() === email.toLowerCase())
+
+  useEffect(() => {
+    if (!leaderView) return undefined
+    const timer = window.setInterval(
+      () => setUploadVersion((value) => value + 1),
+      10000
+    )
+    return () => window.clearInterval(timer)
+  }, [leaderView])
 
   const saveOwnProof = async () => {
     if (!pickedItem) return
@@ -200,6 +215,7 @@ export default function AdminTracking({
       )
     } catch (err) {
       setError(err.message)
+      setUploadVersion((value) => value + 1)
     } finally {
       setSavingPhoto(false)
     }
@@ -439,6 +455,7 @@ export default function AdminTracking({
                           <span>
                             Uploaded {row.photoAt} IST
                             {row.photoBy ? ` · by ${row.photoBy}` : ''}
+                            {row.photoByEmail ? ` (${row.photoByEmail})` : ''}
                           </span>
                         ) : null}
                       </>
@@ -446,7 +463,29 @@ export default function AdminTracking({
                       <span>{broadcast ? 'No screenshot' : 'No photo'}</span>
                     )}
 
-                    {leaderView && pickedItem && row.label === myLabel ? (
+                    {leaderView &&
+                    pickedItem &&
+                    row.label === myLabel &&
+                    row.photoByEmail &&
+                    !ownProofOwner(row.photoByEmail) ? (
+                      <span className="trk-own-ready">
+                        {row.photoUrl ? 'Action completed' : 'Upload in progress'} by{' '}
+                        {row.photoByEmail}. This class can view the proof.
+                      </span>
+                    ) : null}
+                    {leaderView &&
+                    pickedItem &&
+                    row.label === myLabel &&
+                    row.photoUrl &&
+                    !row.photoByEmail ? (
+                      <span className="trk-own-ready">
+                        Proof already submitted. This class can view it.
+                      </span>
+                    ) : null}
+
+                    {leaderView && pickedItem && row.label === myLabel &&
+                    ((!row.photoByEmail && !row.photoUrl) ||
+                      ownProofOwner(row.photoByEmail)) ? (
                       <div className="trk-own">
                         <div className="trk-own-actions">
                           {broadcast ? (

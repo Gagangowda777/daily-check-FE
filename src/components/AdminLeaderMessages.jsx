@@ -147,6 +147,10 @@ export default function AdminLeaderMessages({ kind, selectedSections = [] }) {
                           kind === 'update'
                             ? row.seenBy || row.readBy
                             : row.acknowledgedBy
+                        const actorEmail =
+                          kind === 'update'
+                            ? row.seenByEmail
+                            : row.acknowledgedByEmail
                         return (
                           <tr key={classKey(row)}>
                             <td><strong>{row.label}</strong></td>
@@ -173,7 +177,7 @@ export default function AdminLeaderMessages({ kind, selectedSections = [] }) {
                             </td>
                             <td>
                               {done
-                                ? `${actor || 'Class leader'}${timestamp ? ` · ${timestamp} IST` : ''}`
+                                ? `${actor || 'Class leader'}${actorEmail ? ` (${actorEmail})` : ''}${timestamp ? ` · ${timestamp} IST` : ''}`
                                 : '—'}
                             </td>
                           </tr>
