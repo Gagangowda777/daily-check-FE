@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { api } from '../../lib/api.js'
 import { ExcelSheet } from '../../components/ExcelSheet.jsx'
 import ExcelBulkUpload from '../../components/ExcelBulkUpload.jsx'
@@ -111,6 +112,131 @@ function ScanIcon() {
       <path d="M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16" />
       <path d="M7 12h10" />
     </svg>
+  )
+}
+
+// A cell picker for the sheet. The list is drawn in a portal, so it always
+// opens below the field and is never clipped by the table's scroll box; the
+// picked value keeps the cell's own colour while the list reads in black.
+function SheetSelect({
+  value,
+  placeholder,
+  groups,
+  disabled = false,
+  onChange,
+  onOpen,
+  className = '',
+  wide = false,
+}) {
+  const [open, setOpen] = useState(false)
+  const [menu, setMenu] = useState(null)
+  const buttonRef = useRef(null)
+
+  const selected = groups
+    .flatMap((group) => group.items)
+    .find((item) => item.value === value)
+
+  const openMenu = () => {
+    if (disabled) return
+    const rect = buttonRef.current?.getBoundingClientRect()
+    if (!rect) return
+    const width = Math.max(rect.width, wide ? 300 : 210)
+    const left = Math.min(rect.left, window.innerWidth - width - 8)
+    const below = window.innerHeight - rect.bottom - 16
+    setMenu({
+      top: rect.bottom + 4,
+      left: Math.max(8, left),
+      width,
+      maxHeight: Math.max(140, Math.min(320, below)),
+    })
+    setOpen(true)
+    if (onOpen) onOpen()
+  }
+
+  useEffect(() => {
+    if (!open) return undefined
+    const close = () => setOpen(false)
+    const onKey = (event) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    const onDown = (event) => {
+      if (buttonRef.current?.contains(event.target)) return
+      if (event.target.closest?.('.de-picker')) return
+      setOpen(false)
+    }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    window.addEventListener('resize', close)
+    window.addEventListener('scroll', close, true)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+      window.removeEventListener('resize', close)
+      window.removeEventListener('scroll', close, true)
+    }
+  }, [open])
+
+  return (
+    <>
+      <button
+        ref={buttonRef}
+        type="button"
+        disabled={disabled}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        className={`de-input de-pick ${className}`.trim()}
+        onClick={() => (open ? setOpen(false) : openMenu())}
+      >
+        <span className={selected ? '' : 'is-placeholder'}>
+          {selected ? selected.label : placeholder}
+        </span>
+        <span className="de-pick-caret" aria-hidden="true">
+          ▾
+        </span>
+      </button>
+      {open && menu
+        ? createPortal(
+            <div
+              className="de-picker"
+              role="listbox"
+              style={{
+                top: menu.top,
+                left: menu.left,
+                width: menu.width,
+                maxHeight: menu.maxHeight,
+              }}
+            >
+              {groups.some((group) => group.items.length) ? (
+                groups.map((group) =>
+                  group.items.length ? (
+                    <div key={group.label || 'all'}>
+                      {group.label ? <p className="de-picker-label">{group.label}</p> : null}
+                      {group.items.map((item) => (
+                        <button
+                          key={item.value}
+                          type="button"
+                          role="option"
+                          aria-selected={item.value === value}
+                          className={`de-picker-item${item.value === value ? ' is-selected' : ''}`}
+                          onClick={() => {
+                            setOpen(false)
+                            onChange(item.value)
+                          }}
+                        >
+                          {item.label}
+                        </button>
+                      ))}
+                    </div>
+                  ) : null
+                )
+              ) : (
+                <p className="de-picker-empty">No options</p>
+              )}
+            </div>,
+            document.body
+          )
+        : null}
+    </>
   )
 }
 
@@ -1080,55 +1206,52 @@ export default function DataEntry({ date }) {
                 <td className="xls-no">{position + 1}</td>
                 <td className="de-sec">
                   {row.manual ? (
-                    <select
-                      className="de-input is-sec"
+                    <SheetSelect
+                      className="is-sec"
                       value={classKeyOf(row)}
-                      onChange={(event) => pickClass(setExitRows, index, event.target.value)}
-                    >
-                      <option value="">Pick class</option>
-                      {classGroups.map((group) => (
-                        <optgroup
-                          key={group.grade}
-                          label={classLabelOf(group.grade, 'A').slice(0, 2)}
-                        >
-                          {group.sections.map((section) => (
-                            <option key={section} value={`${group.grade}:${section}`}>
-                              {classLabelOf(group.grade, section)}
-                            </option>
-                          ))}
-                        </optgroup>
-                      ))}
-                    </select>
+                      placeholder="Pick class"
+                      groups={classGroups.map((group) => ({
+                        label: classLabelOf(group.grade, 'A').slice(0, 2),
+                        items: group.sections.map((section) => ({
+                          value: `${group.grade}:${section}`,
+                          label: classLabelOf(group.grade, section),
+                        })),
+                      }))}
+                      onChange={(next) => pickClass(setExitRows, index, next)}
+                    />
                   ) : (
                     row.classLabel || '-'
                   )}
                 </td>
                 <td>
                   {row.manual ? (
-                    <select
-                      className="de-input is-roll"
+                    <SheetSelect
+                      className="is-roll"
+                      wide
                       value={row.rollNo}
                       disabled={!classKeyOf(row)}
-                      onFocus={() => {
+                      placeholder={
+                        !classKeyOf(row)
+                          ? 'Pick class first'
+                          : rosterBusy[classKeyOf(row)]
+                            ? 'Loading…'
+                            : 'Pick RN'
+                      }
+                      groups={[
+                        {
+                          items: (rosters[classKeyOf(row)] || []).map((student) => ({
+                            value: student.rollNo,
+                            label: `${student.rollNo} · ${student.name}`,
+                          })),
+                        },
+                      ]}
+                      onOpen={() => {
                         if (classKeyOf(row) && !rosters[classKeyOf(row)] && !rosterBusy[classKeyOf(row)]) {
                           loadRoster(row.grade, row.section)
                         }
                       }}
-                      onChange={(event) => pickRoll(setExitRows, index, event.target.value)}
-                    >
-                      <option value="">
-                        {!classKeyOf(row)
-                          ? 'Pick class first'
-                          : rosterBusy[classKeyOf(row)]
-                            ? 'Loading…'
-                            : 'Pick RN'}
-                      </option>
-                      {(rosters[classKeyOf(row)] || []).map((student) => (
-                        <option key={student.rollNo} value={student.rollNo}>
-                          {student.rollNo} · {student.name}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={(next) => pickRoll(setExitRows, index, next)}
+                    />
                   ) : (
                     <input
                       className="de-input is-roll"
@@ -1215,55 +1338,52 @@ export default function DataEntry({ date }) {
                 <td className="xls-no">{position + 1}</td>
                 <td className="de-sec">
                   {row.manual ? (
-                    <select
-                      className="de-input is-sec"
+                    <SheetSelect
+                      className="is-sec"
                       value={classKeyOf(row)}
-                      onChange={(event) => pickClass(setEntryRows, index, event.target.value)}
-                    >
-                      <option value="">Pick class</option>
-                      {classGroups.map((group) => (
-                        <optgroup
-                          key={group.grade}
-                          label={classLabelOf(group.grade, 'A').slice(0, 2)}
-                        >
-                          {group.sections.map((section) => (
-                            <option key={section} value={`${group.grade}:${section}`}>
-                              {classLabelOf(group.grade, section)}
-                            </option>
-                          ))}
-                        </optgroup>
-                      ))}
-                    </select>
+                      placeholder="Pick class"
+                      groups={classGroups.map((group) => ({
+                        label: classLabelOf(group.grade, 'A').slice(0, 2),
+                        items: group.sections.map((section) => ({
+                          value: `${group.grade}:${section}`,
+                          label: classLabelOf(group.grade, section),
+                        })),
+                      }))}
+                      onChange={(next) => pickClass(setEntryRows, index, next)}
+                    />
                   ) : (
                     row.classLabel || '-'
                   )}
                 </td>
                 <td>
                   {row.manual ? (
-                    <select
-                      className="de-input is-roll"
+                    <SheetSelect
+                      className="is-roll"
+                      wide
                       value={row.rollNo}
                       disabled={!classKeyOf(row)}
-                      onFocus={() => {
+                      placeholder={
+                        !classKeyOf(row)
+                          ? 'Pick class first'
+                          : rosterBusy[classKeyOf(row)]
+                            ? 'Loading…'
+                            : 'Pick RN'
+                      }
+                      groups={[
+                        {
+                          items: (rosters[classKeyOf(row)] || []).map((student) => ({
+                            value: student.rollNo,
+                            label: `${student.rollNo} · ${student.name}`,
+                          })),
+                        },
+                      ]}
+                      onOpen={() => {
                         if (classKeyOf(row) && !rosters[classKeyOf(row)] && !rosterBusy[classKeyOf(row)]) {
                           loadRoster(row.grade, row.section)
                         }
                       }}
-                      onChange={(event) => pickRoll(setEntryRows, index, event.target.value)}
-                    >
-                      <option value="">
-                        {!classKeyOf(row)
-                          ? 'Pick class first'
-                          : rosterBusy[classKeyOf(row)]
-                            ? 'Loading…'
-                            : 'Pick RN'}
-                      </option>
-                      {(rosters[classKeyOf(row)] || []).map((student) => (
-                        <option key={student.rollNo} value={student.rollNo}>
-                          {student.rollNo} · {student.name}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={(next) => pickRoll(setEntryRows, index, next)}
+                    />
                   ) : (
                     <input
                       className="de-input is-roll"

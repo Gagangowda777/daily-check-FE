@@ -274,25 +274,93 @@
 }
 
 /* A new row picks its class first, then its roll number from that class. */
-.de-sheet select.de-input {
-  padding-right: 2px;
+.de-pick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
   cursor: pointer;
 }
 
-.de-sheet select.de-input:disabled {
+.de-pick:disabled {
   color: #94a3b8;
   cursor: default;
 }
 
+.de-pick .is-placeholder {
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.de-pick-caret {
+  flex: none;
+  font-size: 9px;
+  color: #94a3b8;
+}
+
 .de-input.is-sec {
-  min-width: 88px;
+  min-width: 120px;
   color: #1d4ed8;
   font-weight: 800;
 }
 
-.de-sheet select.de-input.is-roll {
-  min-width: 168px;
+.de-input.is-roll {
+  min-width: 200px;
+  font-weight: 700;
+}
+
+/* The list opens below the field, wider than it, so a name is readable before
+   it is picked; the picked value in the field keeps the cell's own colour. */
+.de-picker {
+  position: fixed;
+  z-index: 80;
+  padding: 4px;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid #d5dfec;
+  border-radius: 8px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+}
+
+.de-picker-label {
+  margin: 4px 6px 2px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #94a3b8;
+}
+
+.de-picker-item {
+  display: block;
+  width: 100%;
+  padding: 6px 8px;
+  font-family: inherit;
+  font-size: 12px;
   font-weight: 600;
+  color: #0f172a;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.de-picker-item:hover {
+  background: #eef4ff;
+}
+
+.de-picker-item.is-selected {
+  font-weight: 800;
+  background: #eef4ff;
+}
+
+.de-picker-empty {
+  margin: 0;
+  padding: 8px;
+  font-size: 11.5px;
+  color: #94a3b8;
 }
 
 .de-input.is-status {
