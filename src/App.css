@@ -12,7 +12,7 @@
   font-family: inherit;
   font-size: 12.5px;
   font-weight: 700;
-  color: var(--blue-800);
+  color: var(--blue-700);
   background: var(--glass-bg);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -20,151 +20,152 @@
   border-radius: 999px;
   box-shadow: var(--glass-shadow);
   cursor: pointer;
-  transition: all 0.22s var(--ease-apple);
+  transition: all 0.2s var(--ease-apple);
 }
 
 .blank-page-signout:hover {
-  color: var(--blue-700);
+  color: var(--blue-800);
   background: #ffffff;
 }
 
 /* ==========================================================================
-   Login Portal — Start Smart Sapphire Canvas + Frosted Liquid Glass Card
+   Transcend Overall360 Central Login — Compact, Elevated Liquid Glass
    ========================================================================== */
 
 .page {
   position: relative;
   min-height: 100vh;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 40px 20px 56px;
-  overflow: hidden;
-  background: transparent;
+  gap: 18px;
+  padding: 28px 16px 36px;
+  overflow-x: hidden;
+  background-color: #f7f9fc;
+  background-image:
+    linear-gradient(to right, rgba(37, 99, 235, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(37, 99, 235, 0.065) 1px, transparent 1px),
+    radial-gradient(ellipse 700px 520px at 50% 50%, rgba(37, 99, 235, 0.09) 0%, transparent 70%),
+    radial-gradient(circle at 12% 18%, rgba(59, 130, 246, 0.07) 0%, transparent 45%),
+    radial-gradient(circle at 88% 82%, rgba(37, 99, 235, 0.06) 0%, transparent 45%);
+  background-size: 36px 36px, 36px 36px, 100% 100%, 100% 100%, 100% 100%;
+  background-position: center center;
+}
+
+.login-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-logo {
+  display: block;
+  height: 44px;
+  width: auto;
+  max-width: min(200px, 70vw);
+  object-fit: contain;
+  user-select: none;
+  filter: drop-shadow(0 2px 8px rgba(37, 99, 235, 0.08));
+  transition: transform 0.2s var(--ease-apple);
+}
+
+.login-logo:hover {
+  transform: scale(1.02);
 }
 
 .card {
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 560px;
-  padding: 34px 40px 28px;
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border);
-  border-radius: 26px;
-  box-shadow: var(--glass-specular), var(--glass-shadow-elevated);
-  animation: page-enter 0.34s var(--ease-apple) both;
+  max-width: 472px;
+  padding: 28px 32px 24px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid rgba(37, 99, 235, 0.14);
+  border-radius: 22px;
+  box-shadow:
+    0 24px 64px -12px rgba(37, 99, 235, 0.2),
+    0 12px 28px -6px rgba(0, 0, 0, 0.07),
+    0 4px 10px -1px rgba(0, 0, 0, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.5);
 }
 
 .brand-header {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  text-align: center;
+  gap: 6px;
 }
 
-.brand-line {
-  margin: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  font-family: var(--font-display);
-  font-size: 16px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--blue-900);
-}
-
-.brand-tagline {
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-  color: var(--blue-600);
-}
-
-.brand-glyph {
+.brand-pill {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  color: #ffffff;
-  background: var(--btn-primary-bg);
-  border-radius: 9px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 5px 14px -4px rgba(29, 95, 230, 0.55);
-  flex: none;
-}
-
-.divider-top {
-  margin: 18px 0 0;
+  padding: 3px 11px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--blue);
+  background: rgba(37, 99, 235, 0.08);
+  border: 1px solid rgba(37, 99, 235, 0.16);
+  border-radius: 980px;
 }
 
 .title {
-  margin: 22px 0 0;
-  text-align: center;
+  margin: 4px 0 0;
   font-family: var(--font-display);
-  font-size: clamp(1.9rem, 4vw, 2.3rem);
-  line-height: 1.1;
+  font-size: 25px;
+  line-height: 1.2;
   font-weight: 800;
-  letter-spacing: -0.028em;
+  letter-spacing: -0.03em;
   color: var(--ink);
 }
 
 .subtitle {
-  margin: 7px 0 0;
-  text-align: center;
-  font-size: 14.5px;
+  margin: 0;
+  font-size: 13.5px;
   font-weight: 500;
+  text-transform: none;
   color: var(--ink-2);
 }
 
 .role-block {
-  margin-top: 24px;
+  margin-top: 20px;
 }
 
-/* Alumni Portal Signature Frosted Sapphire Segmented Track (.seg) */
 .role-grid {
-  margin-top: 8px;
-  padding: 5px;
+  margin-top: 6px;
+  padding: 4px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 5px;
-  background: rgba(37, 99, 235, 0.075);
-  backdrop-filter: var(--glass-blur-sm);
-  -webkit-backdrop-filter: var(--glass-blur-sm);
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  border-radius: 15px;
-  box-shadow: 0 0 0 1px rgba(29, 95, 230, 0.08);
+  gap: 4px;
+  background: rgba(37, 99, 235, 0.065);
+  border: 1px solid rgba(37, 99, 235, 0.1);
+  border-radius: 13px;
 }
 
 .role-button {
-  min-height: 40px;
-  padding: 8px 10px;
+  min-height: 36px;
+  padding: 6px 8px;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.2;
   text-align: center;
   color: var(--ink-2);
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 11px;
+  border-radius: 9px;
   cursor: pointer;
-  transition:
-    background-color 0.2s var(--ease-apple),
-    color 0.2s var(--ease-apple),
-    box-shadow 0.2s var(--ease-apple),
-    transform 0.14s var(--ease-apple);
+  transition: all 0.18s var(--ease-apple);
 }
 
 .role-button:hover:not(.is-active) {
-  color: var(--blue-800);
+  color: var(--ink);
   background: rgba(255, 255, 255, 0.65);
 }
 
@@ -172,23 +173,16 @@
   transform: scale(0.98);
 }
 
-.role-button:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
 .role-button.is-active {
   font-weight: 700;
-  color: var(--blue-700);
-  background: #ffffff;
-  border-color: rgba(29, 95, 230, 0.12);
-  box-shadow:
-    0 2px 8px rgba(29, 95, 230, 0.15),
-    0 0 0 1px rgba(29, 95, 230, 0.12);
+  color: #ffffff;
+  background: var(--brand-gradient);
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 3px 12px rgba(37, 99, 235, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
 .form {
-  margin-top: 22px;
+  margin-top: 18px;
   display: flex;
   flex-direction: column;
 }
@@ -196,38 +190,34 @@
 .field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .field + .field {
-  margin-top: 15px;
+  margin-top: 12px;
 }
 
 .label {
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
 }
 
 .input {
   width: 100%;
-  height: 46px;
-  padding: 0 15px;
+  height: 43px;
+  padding: 0 14px;
   font-family: inherit;
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--ink);
-  background-color: rgba(255, 255, 255, 0.88);
-  border: 1px solid rgba(29, 95, 230, 0.16);
-  border-radius: 12px;
+  background-color: #f8fafc;
+  border: 1px solid rgba(37, 99, 235, 0.16);
+  border-radius: 11px;
   outline: none;
-  box-shadow: inset 0 1px 2px rgba(11, 42, 107, 0.025);
-  transition:
-    background-color 0.2s var(--ease-apple),
-    border-color 0.2s var(--ease-apple),
-    box-shadow 0.2s var(--ease-apple);
+  transition: all 0.18s var(--ease-apple);
 }
 
 .input::placeholder {
@@ -236,17 +226,18 @@
 }
 
 .input:hover:not(:focus) {
-  border-color: rgba(29, 95, 230, 0.3);
+  background-color: #ffffff;
+  border-color: rgba(37, 99, 235, 0.3);
 }
 
 .input:focus {
   background-color: #ffffff;
-  border-color: var(--blue-700);
+  border-color: var(--blue);
   box-shadow: var(--focus-ring);
 }
 
 select.input {
-  padding-right: 36px;
+  padding-right: 34px;
 }
 
 .password-wrap {
@@ -255,30 +246,29 @@ select.input {
 }
 
 .password-input {
-  padding-right: 48px;
+  padding-right: 44px;
 }
 
 .eye-button {
   position: absolute;
   top: 50%;
-  right: 7px;
+  right: 6px;
   transform: translateY(-50%);
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   line-height: 0;
   color: var(--dim);
   background: transparent;
   border: 0;
-  border-radius: 9px;
+  border-radius: 8px;
   cursor: pointer;
-  transition: background-color 0.16s var(--ease-apple), color 0.16s var(--ease-apple);
 }
 
 .eye-button:hover {
-  color: var(--blue-700);
+  color: var(--blue);
   background: var(--blue-soft);
 }
 
@@ -288,35 +278,31 @@ select.input {
   justify-content: center;
   gap: 8px;
   width: 100%;
-  height: 48px;
-  margin-top: 22px;
+  height: 45px;
+  margin-top: 18px;
   font-family: inherit;
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 700;
-  letter-spacing: -0.012em;
+  letter-spacing: -0.01em;
   color: #ffffff;
   background: var(--btn-primary-bg);
   border: 0;
-  border-radius: 12px;
+  border-radius: 11px;
   box-shadow: var(--btn-primary-shadow);
   cursor: pointer;
-  transition:
-    filter 0.2s var(--ease-apple),
-    box-shadow 0.2s var(--ease-apple),
-    transform 0.14s var(--ease-apple);
+  transition: all 0.18s var(--ease-apple);
 }
 
 .primary-button:hover:not(:disabled) {
-  filter: brightness(1.05);
+  background: var(--btn-primary-hover);
   transform: translateY(-1px);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.36),
-    0 2px 4px rgba(11, 42, 107, 0.1),
-    0 14px 26px -8px rgba(29, 95, 230, 0.64);
+    0 8px 20px -4px rgba(37, 99, 235, 0.42);
 }
 
 .primary-button:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: scale(0.985);
 }
 
 .primary-button:disabled {
@@ -325,46 +311,47 @@ select.input {
 }
 
 .form-error {
-  margin: 14px 0 0;
-  padding: 11px 14px;
-  font-size: 13px;
+  margin: 12px 0 0;
+  padding: 10px 13px;
+  font-size: 12.5px;
   font-weight: 600;
+  text-transform: none;
   color: var(--red);
-  background-color: var(--red-soft);
-  border: 1px solid rgba(200, 30, 30, 0.18);
-  border-radius: 12px;
+  background-color: #fff2f2;
+  border: 1px solid #ffd1d1;
+  border-radius: 11px;
 }
 
 .demo-panel {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 16px;
-  padding: 12px 15px;
-  font-size: 13px;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 10px 13px;
+  font-size: 12.5px;
   font-weight: 600;
-  color: var(--blue-800);
-  background: rgba(239, 246, 255, 0.72);
-  border: 1px solid rgba(29, 95, 230, 0.14);
-  border-radius: 13px;
+  color: var(--blue-700);
+  background: rgba(37, 99, 235, 0.055);
+  border: 1px solid rgba(37, 99, 235, 0.12);
+  border-radius: 11px;
 }
 
 .demo-key {
   margin-left: auto;
-  padding: 4px 10px;
+  padding: 3px 9px;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   color: var(--blue-700);
   background: #ffffff;
-  border: 1px solid rgba(29, 95, 230, 0.16);
-  border-radius: 8px;
+  border: 1px solid rgba(37, 99, 235, 0.16);
+  border-radius: 7px;
 }
 
 .divider {
   height: 1px;
-  margin: 22px 0 16px;
+  margin: 18px 0 14px;
   background-color: var(--line);
 }
 
@@ -373,47 +360,33 @@ select.input {
   text-align: center;
   font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--dim);
 }
 
 .footer strong {
   font-weight: 800;
-  color: var(--blue-900);
+  color: var(--ink);
 }
 
 @media (max-width: 640px) {
   .page {
-    align-items: flex-start;
-    padding: 20px 14px 36px;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 20px 14px 32px;
+  }
+
+  .login-logo {
+    height: 36px;
   }
 
   .card {
-    padding: 24px 20px 22px;
-    border-radius: 22px;
-  }
-
-  .title {
-    margin-top: 18px;
-    font-size: 27px;
-  }
-
-  .subtitle {
-    font-size: 13.5px;
+    padding: 22px 18px 18px;
+    border-radius: 20px;
   }
 
   .role-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 4px;
-  }
-
-  .role-button {
-    min-height: 42px;
-    font-size: 12.5px;
-  }
-
-  .form {
-    margin-top: 18px;
   }
 }

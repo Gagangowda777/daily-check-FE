@@ -125,7 +125,10 @@ export default function TeacherDashboard({ session, route, onSignOut }) {
               </button>
             </>
           ) : (
-            <p className="empty">Loading today’s overview…</p>
+            <div className="page-loader" role="status">
+              <span className="page-loader-spinner" aria-hidden="true" />
+              <span>Loading today’s overview…</span>
+            </div>
           )}
         </div>
       </Shell>
@@ -143,29 +146,27 @@ export default function TeacherDashboard({ session, route, onSignOut }) {
       onSignOut={onSignOut}
     >
       <div className="teacher-body">
-        {!['inbox', 'message', 'announcement'].includes(page) ? (
+        {DATE_PAGES.includes(page) ? (
           <section className="control-bar">
             <div className="control-row">
-              {DATE_PAGES.includes(page) ? (
-                <div className="date-field">
-                  <input
-                    className="date-input"
-                    type="date"
-                    value={date}
-                    max={today}
-                    aria-label="Report date"
-                    onChange={(event) => setDate(event.target.value || today)}
-                  />
-                  <button
-                    type="button"
-                    className="ghost-button"
-                    onClick={() => setDate(today)}
-                    disabled={date === today}
-                  >
-                    Today
-                  </button>
-                </div>
-              ) : null}
+              <div className="date-field">
+                <input
+                  className="date-input"
+                  type="date"
+                  value={date}
+                  max={today}
+                  aria-label="Report date"
+                  onChange={(event) => setDate(event.target.value || today)}
+                />
+                <button
+                  type="button"
+                  className="ghost-button"
+                  onClick={() => setDate(today)}
+                  disabled={date === today}
+                >
+                  Today
+                </button>
+              </div>
             </div>
           </section>
         ) : null}

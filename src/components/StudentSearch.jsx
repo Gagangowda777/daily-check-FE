@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api } from '../lib/api.js'
 
 const classLabel = (student) => `${student.grade === 'PU1' ? '11' : '12'}${student.section}`
@@ -10,9 +10,28 @@ export default function StudentSearch() {
   const [detail, setDetail] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const wrapRef = useRef(null)
 
   const query = text.trim()
   const showPanel = open && query.length >= 2
+
+  useEffect(() => {
+    if (!open) return undefined
+    const onPointerDown = (event) => {
+      if (wrapRef.current && !wrapRef.current.contains(event.target)) {
+        setOpen(false)
+      }
+    }
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open])
 
   useEffect(() => {
     if (query.length < 2) return undefined
@@ -61,7 +80,7 @@ export default function StudentSearch() {
   }
 
   return (
-    <div className="search-wrap">
+    <div className="search-wrap" ref={wrapRef}>
       <input
         className="search-input"
         type="search"

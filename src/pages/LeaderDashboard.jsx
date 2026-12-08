@@ -109,7 +109,10 @@ export default function LeaderDashboard({ session, route, onSignOut }) {
               </button>
             </>
           ) : (
-            <p className="empty">Loading your section…</p>
+            <div className="page-loader" role="status">
+              <span className="page-loader-spinner" aria-hidden="true" />
+              <span>Loading your section…</span>
+            </div>
           )}
         </div>
       </Shell>

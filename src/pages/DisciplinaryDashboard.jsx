@@ -116,7 +116,10 @@ export default function DisciplinaryDashboard({ session, route, onSignOut }) {
         ) : null}
 
         {loading ? (
-          <p className="empty">Loading the extra class list…</p>
+          <div className="page-loader" role="status">
+            <span className="page-loader-spinner" aria-hidden="true" />
+            <span>Loading the extra class list…</span>
+          </div>
         ) : (
           <ExtraClass data={data} date={date} busy={busy} run={run} />
         )}

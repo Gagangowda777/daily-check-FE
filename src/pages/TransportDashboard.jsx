@@ -142,7 +142,12 @@ export default function TransportDashboard({ session, route, onSignOut }) {
               </p>
             ) : null}
 
-            {!data ? <p className="tr-empty">Loading today’s routes…</p> : null}
+            {!data ? (
+              <div className="page-loader" role="status">
+                <span className="page-loader-spinner" aria-hidden="true" />
+                <span>Loading today’s routes…</span>
+              </div>
+            ) : null}
 
             {data ? (
               <ExcelSheet
