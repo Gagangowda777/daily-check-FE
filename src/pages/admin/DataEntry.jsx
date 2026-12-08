@@ -4,6 +4,7 @@ import { api } from '../../lib/api.js'
 import { ExcelSheet } from '../../components/ExcelSheet.jsx'
 import ExcelBulkUpload from '../../components/ExcelBulkUpload.jsx'
 import StudentIdScan from '../../components/StudentIdScan.jsx'
+import SectionMultiFilter from '../../components/SectionMultiFilter.jsx'
 import '../../components/excel.css'
 import '../../dataentry.css'
 
@@ -58,6 +59,13 @@ const CLASS_GROUPS = [
   { grade: 'PU1', sections: PU1_SECTIONS },
   { grade: 'PU2', sections: PU2_SECTIONS },
 ]
+const SECTION_FILTER_OPTIONS = CLASS_GROUPS.flatMap((group) =>
+  group.sections.map((section) => ({
+    key: `${group.grade}:${section}`,
+    grade: group.grade,
+    label: classLabelOf(group.grade, section),
+  }))
+)
 const prettyDate = (iso) => String(iso || '').split('-').reverse().join('/')
 const parseRollNos = (value) =>
   [...new Set(
@@ -262,6 +270,7 @@ export default function DataEntry({ date }) {
   const [tab, setTab] = useState('exit')
   // The 1PU / 2PU filter on the card's top edge: one year's sections at a time.
   const [year, setYear] = useState('ALL')
+  const [selectedExitSections, setSelectedExitSections] = useState([])
   const [exitRows, setExitRows] = useState([])
   const [entryRows, setEntryRows] = useState([])
   const [ncValues, setNcValues] = useState({})
@@ -1087,7 +1096,13 @@ export default function DataEntry({ date }) {
   const matchesYear = (row) => year === 'ALL' || !classKeyOf(row) || yearOfRow(row) === year
   const visibleExit = exitRows
     .map((row, index) => ({ row, index }))
-    .filter(({ row }) => matchesYear(row))
+    .filter(
+      ({ row }) =>
+        matchesYear(row) &&
+        (!selectedExitSections.length ||
+          !classKeyOf(row) ||
+          selectedExitSections.includes(classKeyOf(row)))
+    )
   const visibleEntry = entryRows
     .map((row, index) => ({ row, index }))
     .filter(({ row }) => matchesYear(row))
@@ -1149,12 +1164,20 @@ export default function DataEntry({ date }) {
         <ExcelSheet
           reserveHeader
           meta={
-            year === 'ALL'
+            year === 'ALL' && selectedExitSections.length === 0
               ? `${exitRows.length} row${exitRows.length === 1 ? '' : 's'}`
               : `${visibleExit.length} of ${exitRows.length} rows`
           }
           barStart={
             <div className="de-actions">
+              <SectionMultiFilter
+                sections={SECTION_FILTER_OPTIONS}
+                selected={selectedExitSections}
+                onChange={(next) => {
+                  setSelectedExitSections(next)
+                  setYear('ALL')
+                }}
+              />
               <button
                 type="button"
                 className="de-btn is-icon"
@@ -1203,8 +1226,9 @@ export default function DataEntry({ date }) {
           ) : visibleExit.length === 0 ? (
             <tr>
               <td className="xls-empty" colSpan={6}>
-                No {year === 'PU1' ? '1PU' : '2PU'} rows on this sheet. Choose “All” to see every
-                class.
+                {selectedExitSections.length
+                  ? 'No rows match the selected class sections.'
+                  : `No ${year === 'PU1' ? '1PU' : '2PU'} rows on this sheet. Choose “All” to see every class.`}
               </td>
             </tr>
           ) : (

@@ -175,7 +175,7 @@ const listStamp = (message) => {
     : dayHeading(dayKeyOf(message))
 }
 
-export default function ChatInbox({ role, date, version = 0, onSent, selectedSections = [] }) {
+export default function ChatInbox({ role, date, version = 0, onSent }) {
   const myRole = INBOX_ROLE[role] || 'ADMIN'
   const targets = TARGETS[role] || ['ADMIN', 'ALL']
 
@@ -287,19 +287,7 @@ export default function ChatInbox({ role, date, version = 0, onSent, selectedSec
       return peer
     }
 
-    const list = loading
-      ? []
-      : state.messages.filter((message) => {
-          if (role !== 'admin' || selectedSections.length === 0 || message.toAll) return true
-          const context = String(message.fromContext || '').match(/^(11|12)([A-Z]{1,2})/)
-          const key =
-            message.grade && message.section
-              ? `${message.grade}:${message.section}`
-              : context
-                ? `${context[1] === '11' ? 'PU1' : 'PU2'}:${context[2]}`
-                : ''
-          return !key || selectedSections.includes(key)
-        })
+    const list = loading ? [] : state.messages
 
     // A group send stores one copy per dashboard and the sender's inbox holds
     // all of them. Keep a single bubble, preferring the sender's own copy.
@@ -328,6 +316,7 @@ export default function ChatInbox({ role, date, version = 0, onSent, selectedSec
       if (
         !message.mine &&
         message.fromContext &&
+        !(role === 'admin' && peer === 'LEADER') &&
         peer !== 'ALL' &&
         peer !== 'ADMIN' &&
         peer !== 'SUPERADMIN' &&
@@ -344,7 +333,7 @@ export default function ChatInbox({ role, date, version = 0, onSent, selectedSec
       thread.last = thread.items[thread.items.length - 1]
     }
     return [...map.values()].sort((a, b) => String(b.lastAt).localeCompare(String(a.lastAt)))
-  }, [state.messages, loading, myRole, role, selectedSections])
+  }, [state.messages, loading, myRole, role])
 
   const openThread = threads.find((thread) => thread.key === openKey)
   const pickerThread =

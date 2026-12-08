@@ -78,7 +78,6 @@ export default function Dashboard({ session, route, onSignOut }) {
   const [grade, setGrade] = useState('ALL')
   const [section, setSection] = useState('ALL')
   const [filters, setFilters] = useState({ grades: { PU1: [], PU2: [] }, total: 0 })
-  const [selectedSections, setSelectedSections] = useState([])
   const [reload, setReload] = useState(0)
   const [error, setError] = useState('')
 
@@ -116,14 +115,6 @@ export default function Dashboard({ session, route, onSignOut }) {
   }
 
   const gradeGroups = ['PU1', 'PU2'].filter((gradeId) => sectionsFor(gradeId).length > 0)
-  const inboxSections = ['PU1', 'PU2'].flatMap((gradeId) =>
-    sectionsFor(gradeId).map((item) => ({
-      key: `${gradeId}:${item.section}`,
-      label: `${prefixFor(gradeId)}${item.section}`,
-      grade: gradeId,
-    }))
-  )
-
   const scopeLabel =
     grade === 'ALL'
       ? 'All grades · All sections'
@@ -131,7 +122,7 @@ export default function Dashboard({ session, route, onSignOut }) {
 
   const subtitle =
     page === 'inbox' ? (
-        'Broadcasts, updates, authorized exits, chats and announcements'
+      'Chats, announcements, broadcasts, updates, and authorized exits'
     ) : page === 'extra-report' ? (
       'Students whose exit restriction the class teacher acknowledged, and how often they served the extra class'
     ) : page === 'data-entry' ? (
@@ -153,17 +144,7 @@ export default function Dashboard({ session, route, onSignOut }) {
       subtitle={subtitle}
       onSignOut={onSignOut}
     >
-      {page === 'inbox' ? (
-        <section className="control-bar inbox-class-filter">
-          <div className="control-row">
-            <SectionMultiFilter
-              sections={inboxSections}
-              selected={selectedSections}
-              onChange={setSelectedSections}
-            />
-          </div>
-        </section>
-      ) : page === 'extra-report' ? null : (
+      {page === 'inbox' || page === 'extra-report' ? null : (
       <section className="control-bar">
         <div className="control-row">
           <div className="date-field">
@@ -241,9 +222,9 @@ export default function Dashboard({ session, route, onSignOut }) {
           canPostAnnouncement
           canPostBroadcast
           showAdminMessages
-          selectedSections={selectedSections}
+          messageTabsLast
         >
-          <ChatInbox role="admin" selectedSections={selectedSections} />
+          <ChatInbox role="admin" />
         </InboxHub>
       ) : page === 'extra-report' ? (
         <ExtraClassReport />
@@ -265,50 +246,5 @@ export default function Dashboard({ session, route, onSignOut }) {
         />
       )}
     </Shell>
-  )
-}
-
-function SectionMultiFilter({ sections, selected, onChange }) {
-  const summary = selected.length ? `${selected.length} classes selected` : 'All classes'
-  const toggle = (key) =>
-    onChange((current) =>
-      current.includes(key) ? current.filter((value) => value !== key) : [...current, key]
-    )
-
-  return (
-    <details className="inbox-filter">
-      <summary aria-label="Filter inbox by multiple class sections">
-        <span>Class sections</span>
-        <strong>{summary}</strong>
-      </summary>
-      <div className="inbox-filter-menu">
-        <div className="inbox-filter-actions">
-          <button type="button" onClick={() => onChange(sections.map((item) => item.key))}>
-            Select all
-          </button>
-          <button type="button" onClick={() => onChange([])}>
-            Clear
-          </button>
-        </div>
-        {['PU1', 'PU2'].map((grade) => (
-          <fieldset key={grade}>
-            <legend>{grade === 'PU1' ? '11th' : '12th'}</legend>
-            <div className="inbox-filter-options">
-              {sections.filter((item) => item.grade === grade).map((item) => (
-                <label key={item.key}>
-                  <input
-                    type="checkbox"
-                    checked={selected.includes(item.key)}
-                    onChange={() => toggle(item.key)}
-                  />
-                  {item.label}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        ))}
-        <p>Leave all unchecked to show every class.</p>
-      </div>
-    </details>
   )
 }
