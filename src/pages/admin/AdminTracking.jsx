@@ -38,6 +38,7 @@ export default function AdminTracking({
   showTypeTabs = true,
   announcementUploader = null,
   broadcastUploader = null,
+  selectedSections = [],
   canPostAnnouncement = false,
   canPostBroadcast = false,
 }) {
@@ -150,12 +151,16 @@ export default function AdminTracking({
       // A class leader reads only their own class, never the rest of the
       // roster the admin desk tracks.
       if (myLabel && row.label !== myLabel) return false
+      if (
+        selectedSections.length &&
+        !selectedSections.includes(`${row.grade}:${row.section}`)
+      ) return false
       if (filter === 'viewed' && row.status !== 'viewed') return false
       if (filter === 'pending' && row.status !== 'pending') return false
       if (!needle) return true
       return `${row.label} ${row.leader}`.toLowerCase().includes(needle)
     })
-  }, [data, filter, text, myLabel])
+  }, [data, filter, text, myLabel, selectedSections])
 
   // Only the admin desk starts a new post. A class leader adds the proof for
   // a post that already exists.

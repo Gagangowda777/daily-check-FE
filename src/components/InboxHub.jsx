@@ -1,19 +1,26 @@
 import { useState } from 'react'
 import AnnouncementBoard from './AnnouncementBoard.jsx'
+import AdminLeaderMessages from './AdminLeaderMessages.jsx'
 import AdminTracking from '../pages/admin/AdminTracking.jsx'
 import './inboxhub.css'
 
-// The inbox holds every school-wide notice: the chats and the announcement
-// and broadcast boards. One tab strip replaces the separate screens each
-// dashboard used to carry in its side nav.
 const TABS = [
   { id: 'chats', label: 'Chats' },
   { id: 'announcement', label: 'Announcement' },
   { id: 'broadcast', label: 'Broadcast' },
 ]
 
+const ADMIN_TABS = [
+  { id: 'broadcast', label: 'Broadcast' },
+  { id: 'update', label: 'Update' },
+  { id: 'authorized-exit', label: 'Authorized exit' },
+  ...TABS.slice(0, 2),
+]
+
 export default function InboxHub({
   children,
+  selectedSections = [],
+  showAdminMessages = false,
   canPostAnnouncement = false,
   canPostBroadcast = false,
   readTracking = false,
@@ -22,8 +29,8 @@ export default function InboxHub({
   announcementUploader = null,
   broadcastUploader = null,
 }) {
-  const [tab, setTab] = useState('chats')
-  const tabs = TABS.filter(
+  const [tab, setTab] = useState(showAdminMessages ? 'broadcast' : 'chats')
+  const tabs = (showAdminMessages ? ADMIN_TABS : TABS).filter(
     (item) =>
       (showBroadcast || item.id !== 'broadcast') &&
       (showAnnouncement || item.id !== 'announcement')
@@ -52,23 +59,25 @@ export default function InboxHub({
         {children}
       </div>
 
-      {/* A broadcast is the same board as an announcement, except the class
-          leader uploads a screenshot instead of a class picture. */}
       {tab === 'broadcast' ? (
         readTracking ? (
           <AdminTracking
             fixedKind="broadcast"
             showTypeTabs={false}
+            selectedSections={selectedSections}
             broadcastUploader={broadcastUploader}
             canPostBroadcast={canPostBroadcast}
           />
         ) : (
           <AnnouncementBoard kind="broadcast" readOnly />
         )
+      ) : showAdminMessages && (tab === 'update' || tab === 'authorized-exit') ? (
+        <AdminLeaderMessages kind={tab} selectedSections={selectedSections} />
       ) : readTracking && showAnnouncement && tab === 'announcement' ? (
         <AdminTracking
           fixedKind="announcement"
           showTypeTabs={false}
+          selectedSections={selectedSections}
           announcementUploader={announcementUploader}
           canPostAnnouncement={canPostAnnouncement}
         />

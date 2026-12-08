@@ -28,12 +28,10 @@ const FALLBACK_SUBJECTS = [
   ALL_SUBJECTS,
 ]
 
-// Broadcasts are posted on the broadcast board, exactly like announcements,
-// so they are never sent as a free-standing message here.
+// Update and authorized-exit messages have dedicated inbox workflows. Broadcasts
+// are posted on the broadcast board instead of as free-standing messages here.
 const MESSAGE_TYPES = [
-  { id: 'update', label: 'Update' },
   { id: 'announcement', label: 'Announcement' },
-  { id: 'authorized-exit', label: 'Authorized Exit' },
 ]
 
 const classLabel = (student) => `${student.grade === 'PU1' ? '11' : '12'}${student.section}`
@@ -444,7 +442,7 @@ function EntryForm({ date, subjects: availableSubjects, onDone, onClose }) {
 }
 
 function MessageForm({ date, onDone, onClose }) {
-  const [type, setType] = useState('update')
+  const [type, setType] = useState('announcement')
   const [scope, setScope] = useState('ALL')
   const [subject, setSubject] = useState('')
   const [body, setBody] = useState('')

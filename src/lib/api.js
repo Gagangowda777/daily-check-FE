@@ -191,6 +191,8 @@ export const api = {
   disciplinaryExtraClass: (params) => get(`/disciplinary/extra-class?${query(params)}`),
   disciplinaryMarkExtraClass: (rollNo, payload) =>
     post(`/disciplinary/extra-class/${encodeURIComponent(rollNo)}`, payload),
+  disciplinarySubmitApproval: (rollNo, payload) =>
+    post(`/disciplinary/extra-class/${encodeURIComponent(rollNo)}/approval`, payload),
 
   transportToday: (params) => get(`/transport/today?${query(params)}`),
   transportRoutes: () => get('/transport/routes'),
@@ -220,6 +222,8 @@ export const api = {
   inbox: (params) => get(`/inbox?${query(params)}`),
   markInboxRead: (id, payload) =>
     post(`/messages/inbox/${encodeURIComponent(id)}/read`, payload),
+  acknowledgeLeaderMessage: (id) =>
+    post(`/messages/inbox/${encodeURIComponent(id)}/acknowledge`, {}),
 
   leaderToday: (params) => get(`/leader/today?${query(params)}`),
   leaderRegister: (params) => get(`/leader/register?${query(params)}`),

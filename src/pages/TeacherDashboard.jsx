@@ -15,7 +15,7 @@ import '../teacher.css'
 const TEACHER_NAV = [
   { id: 'overview', label: 'Overview', href: routeHref('teacher/overview') },
   { id: 'attendance', label: 'Attendance', href: routeHref('teacher/attendance') },
-  { id: 'admin-data', label: 'Admin data', href: routeHref('teacher/admin-data') },
+  { id: 'admin-data', label: 'ER for the day', href: routeHref('teacher/admin-data') },
   { id: 'buses', label: 'Late bus arrivals', href: routeHref('teacher/buses') },
   { id: 'nc', label: 'NC tracker', href: routeHref('teacher/nc') },
   { id: 'inbox', label: 'Inbox', href: routeHref('teacher/inbox') },
@@ -28,7 +28,7 @@ const todayIso = () => new Date().toLocaleDateString('en-CA')
 const PAGE_META = {
   overview: { title: 'Overview', subtitle: 'Your section at a glance' },
   attendance: { title: 'Attendance', subtitle: 'Present, absent or late. Absences carry forward' },
-  'admin-data': { title: 'Admin data', subtitle: 'Set the status for each row the coordinator uploaded' },
+  'admin-data': { title: 'ER for the day', subtitle: 'Set the status for each row the coordinator uploaded' },
   buses:{ title: 'Late bus arrivals', subtitle: 'Students whose bus reached after the cut-off' },
   nc: { title: 'NC tracker', subtitle: 'Daily NC count and NE update' },
   announcement: { title: 'Announcement', subtitle: 'Announcements for the school' },

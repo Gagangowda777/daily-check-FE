@@ -175,7 +175,7 @@ const listStamp = (message) => {
     : dayHeading(dayKeyOf(message))
 }
 
-export default function ChatInbox({ role, date, version = 0, onSent }) {
+export default function ChatInbox({ role, date, version = 0, onSent, selectedSections = [] }) {
   const myRole = INBOX_ROLE[role] || 'ADMIN'
   const targets = TARGETS[role] || ['ADMIN', 'ALL']
 
@@ -187,6 +187,7 @@ export default function ChatInbox({ role, date, version = 0, onSent }) {
   const editorRef = useRef(null)
   const bodyRef = useRef(null)
   const [busy, setBusy] = useState(false)
+  const [acknowledging, setAcknowledging] = useState('')
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [picker, setPicker] = useState(false)
@@ -286,7 +287,19 @@ export default function ChatInbox({ role, date, version = 0, onSent }) {
       return peer
     }
 
-    const list = loading ? [] : state.messages
+    const list = loading
+      ? []
+      : state.messages.filter((message) => {
+          if (role !== 'admin' || selectedSections.length === 0 || message.toAll) return true
+          const context = String(message.fromContext || '').match(/^(11|12)([A-Z]{1,2})/)
+          const key =
+            message.grade && message.section
+              ? `${message.grade}:${message.section}`
+              : context
+                ? `${context[1] === '11' ? 'PU1' : 'PU2'}:${context[2]}`
+                : ''
+          return !key || selectedSections.includes(key)
+        })
 
     // A group send stores one copy per dashboard and the sender's inbox holds
     // all of them. Keep a single bubble, preferring the sender's own copy.
@@ -331,7 +344,7 @@ export default function ChatInbox({ role, date, version = 0, onSent }) {
       thread.last = thread.items[thread.items.length - 1]
     }
     return [...map.values()].sort((a, b) => String(b.lastAt).localeCompare(String(a.lastAt)))
-  }, [state.messages, loading, myRole])
+  }, [state.messages, loading, myRole, role, selectedSections])
 
   const openThread = threads.find((thread) => thread.key === openKey)
   const pickerThread =
@@ -384,6 +397,31 @@ export default function ChatInbox({ role, date, version = 0, onSent }) {
       // The dashboard's unread badge counts the same rows, so it is told to
       // reload once a conversation has been read.
       onSent?.()
+    }
+  }
+
+  const acknowledgeAuthorizedExit = async (message) => {
+    setAcknowledging(message.id)
+    setError('')
+    try {
+      const result = await api.acknowledgeLeaderMessage(message.id)
+      setState((prev) => ({
+        ...prev,
+        messages: prev.messages.map((item) =>
+          item.id === message.id
+            ? {
+                ...item,
+                acknowledgedAt: result.acknowledgedAt,
+                acknowledgedBy: result.acknowledgedBy,
+                readAt: result.acknowledgedAt || item.readAt,
+              }
+            : item
+        ),
+      }))
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setAcknowledging('')
     }
   }
 
@@ -1093,6 +1131,36 @@ export default function ChatInbox({ role, date, version = 0, onSent }) {
                             message={message}
                             onUploaded={() => setRefresh((value) => value + 1)}
                           />
+                        ) : null}
+                        {role === 'leader' &&
+                        message.kind === 'leader' &&
+                        message.type === 'authorized-exit' ? (
+                          <div className="wa-exit-ack">
+                            {message.students?.length ? (
+                              <ul>
+                                {message.students.map((student) => (
+                                  <li key={student.rollNo}>
+                                    {student.name} · {student.rollNo}
+                                  </li>
+                                ))}
+                              </ul>
+                            ) : null}
+                            {message.acknowledgedAt ? (
+                              <span className="wa-exit-ack-status">
+                                Acknowledged{message.acknowledgedBy ? ` by ${message.acknowledgedBy}` : ''}
+                                {` · ${message.acknowledgedAt} IST`}
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                className="wa-exit-ack-button"
+                                disabled={acknowledging === message.id}
+                                onClick={() => acknowledgeAuthorizedExit(message)}
+                              >
+                                {acknowledging === message.id ? 'Saving…' : 'Acknowledged'}
+                              </button>
+                            )}
+                          </div>
                         ) : null}
                       </article>
                     ))}

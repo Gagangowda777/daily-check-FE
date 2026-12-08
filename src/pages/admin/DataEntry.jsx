@@ -1174,7 +1174,7 @@ export default function DataEntry({ date }) {
             'RN',
             'NAME',
             'REASON',
-            { key: 'del', label: '' },
+            'STATUS',
           ]}
           toolbar={
             <div className="de-actions">
@@ -1279,6 +1279,17 @@ export default function DataEntry({ date }) {
                   />
                 </td>
                 <td className="xls-actions">
+                  <select
+                    className={`de-input is-status${row.status ? ` st-${row.status}` : ''}`}
+                    value={['acknowledged', 'absent', 'excused'].includes(row.status) ? row.status : ''}
+                    aria-label={`Status for ${row.name || row.rollNo || 'student'}`}
+                    onChange={(event) => patch(setExitRows, index, { status: event.target.value })}
+                  >
+                    <option value="">Choose status</option>
+                    <option value="acknowledged">Acknowledged</option>
+                    <option value="absent">Absent</option>
+                    <option value="excused">Excused</option>
+                  </select>
                   <button
                     type="button"
                     className="de-del"

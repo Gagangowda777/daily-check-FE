@@ -60,3 +60,109 @@
   flex-wrap: wrap;
   gap: 6px;
 }
+
+.dc-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(15, 23, 42, 0.48);
+}
+
+.dc-modal {
+  width: min(520px, 100%);
+  max-height: calc(100vh - 36px);
+  overflow: auto;
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #dbe4f0;
+  border-radius: 14px;
+  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.24);
+}
+
+.dc-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.dc-modal-head h2 {
+  margin: 0;
+  font-size: 19px;
+  color: #0f172a;
+}
+
+.dc-modal-head p {
+  margin: 5px 0 0;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.dc-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 14px 0;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.dc-form-field input[type='text'],
+.dc-form-field select {
+  min-height: 40px;
+  padding: 0 11px;
+  color: #0f172a;
+  background: #ffffff;
+  border: 1px solid #dbe3f0;
+  border-radius: 9px;
+  font: inherit;
+  font-weight: 500;
+}
+
+.dc-form-field input:focus,
+.dc-form-field select:focus {
+  outline: none;
+  border-color: #4f7df0;
+  box-shadow: 0 0 0 3px rgba(79, 125, 240, 0.14);
+}
+
+.dc-nc-confirm {
+  padding: 12px;
+  border: 1px solid #e6ecf6;
+  border-radius: 9px;
+}
+
+.dc-nc-confirm legend {
+  padding: 0 4px;
+}
+
+.dc-nc-confirm label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 16px;
+  font-weight: 500;
+}
+
+.dc-nc-confirm input {
+  accent-color: #2563eb;
+}
+
+.dc-form-error {
+  margin: 12px 0;
+  color: #b42318;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.dc-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}

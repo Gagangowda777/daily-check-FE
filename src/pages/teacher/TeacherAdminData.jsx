@@ -16,7 +16,7 @@ const STATUS_LABELS = {
 
 // Pending is where an upload starts; it is shown but not offered as a choice,
 // because setting it back is not a status the register has.
-const EXIT_STATUSES = ['pending', 'acknowledged', 'absent', 'excused', 'resolved']
+const EXIT_STATUSES = ['pending', 'acknowledged', 'absent', 'excused']
 const ENTRY_STATUSES = ['pending', 'absent', 'resolved', 'handed over']
 
 const statusesFor = (type) => (type === 'exit' ? EXIT_STATUSES : ENTRY_STATUSES)
