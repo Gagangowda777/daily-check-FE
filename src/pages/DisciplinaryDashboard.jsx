@@ -123,11 +123,14 @@ export default function DisciplinaryDashboard({ session, route, onSignOut }) {
         ) : null}
 
         {loading ? (
-          <p className="empty">
-            {page === 'approval' ? 'Loading the approval list…' : 'Loading the extra class list…'}
-          </p>
+          <div className="page-loader" role="status">
+            <span className="page-loader-spinner" aria-hidden="true" />
+            <span>
+              {page === 'approval' ? 'Loading the approval list…' : 'Loading the extra class list…'}
+            </span>
+          </div>
         ) : page === 'approval' ? (
-            <ApprovalDashboard data={data} date={date} busy={busy} run={run} />
+          <ApprovalDashboard data={data} date={date} busy={busy} run={run} />
         ) : (
           <ExtraClass data={data} date={date} busy={busy} run={run} />
         )}

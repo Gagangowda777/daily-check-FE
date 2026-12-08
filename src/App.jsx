@@ -40,13 +40,13 @@ const readSession = () => {
 
 // Keep the browser tab in step with the screen the user is on.
 const TITLES = {
-  superadmin: 'Daily Check · Super Admin',
-  admin: 'Daily Check · Admin',
-  teacher: 'Daily Check · Class Teacher',
-  transport: 'Daily Check · Transport',
-  leader: 'Daily Check · Class Leader',
-  gate: 'Daily Check · Gate & Security',
-  disciplinary: 'Daily Check · Disciplinary In-Charge',
+  superadmin: 'Transcend · Super Admin',
+  admin: 'Transcend · Admin Portal',
+  teacher: 'Transcend · Class Teacher',
+  transport: 'Transcend · Transport',
+  leader: 'Transcend · Class Leader',
+  gate: 'Transcend · Gate & Security',
+  disciplinary: 'Transcend · Disciplinary In-Charge',
 }
 
 export default function App() {
@@ -71,7 +71,7 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    document.title = session ? TITLES[session.role] || 'Daily Check' : 'Daily Check · Sign In'
+    document.title = session ? TITLES[session.role] || 'Transcend · Daily Check' : 'Transcend · Daily Check — Sign In'
   }, [session])
 
   // Keep each role inside its own area of the app.

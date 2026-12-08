@@ -64,11 +64,13 @@
 .dc-modal-overlay {
   position: fixed;
   inset: 0;
-  z-index: 100;
+  z-index: 215;
   display: grid;
   place-items: center;
   padding: 18px;
   background: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .dc-modal {
