@@ -193,6 +193,10 @@ export const api = {
     post(`/disciplinary/extra-class/${encodeURIComponent(rollNo)}`, payload),
   disciplinarySubmitApproval: (rollNo, payload) =>
     post(`/disciplinary/extra-class/${encodeURIComponent(rollNo)}/approval`, payload),
+  disciplinarySetApprovalStatus: (rollNo, payload) =>
+    post(`/disciplinary/extra-class/${encodeURIComponent(rollNo)}/approval/status`, payload),
+  disciplinaryReduceApprovalNc: (rollNo, payload) =>
+    post(`/disciplinary/extra-class/${encodeURIComponent(rollNo)}/approval/reduce-nc`, payload),
 
   transportToday: (params) => get(`/transport/today?${query(params)}`),
   transportRoutes: () => get('/transport/routes'),

@@ -20,7 +20,7 @@ const PAGE_META = {
   approval: {
     title: 'Approval Dashboard',
     subtitle:
-      'Students marked Turned up · submit a unique ID, NC confirmation when needed, and a status',
+      'Students marked Turned up · set a status, submit a unique ID, and reduce NC counts when needed',
   },
 }
 
