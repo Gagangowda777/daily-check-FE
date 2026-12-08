@@ -45,6 +45,13 @@ const PU2_SECTIONS = [
 ]
 
 const classLabelOf = (grade, section) => `${grade === 'PU1' ? '11' : '12'}${section}`
+// A manual row asks for the class first; its roll number is then picked from
+// that class's roster instead of being typed.
+const classKeyOf = (row) => (row.grade && row.section ? `${row.grade}:${row.section}` : '')
+const CLASS_GROUPS = [
+  { grade: 'PU1', sections: PU1_SECTIONS },
+  { grade: 'PU2', sections: PU2_SECTIONS },
+]
 const prettyDate = (iso) => String(iso || '').split('-').reverse().join('/')
 const parseRollNos = (value) =>
   [...new Set(
@@ -102,8 +109,8 @@ function ScanIcon() {
   )
 }
 
-const emptyExit = () => ({ key: `new-${Date.now()}-${Math.random()}`, rollNo: '', name: '', classLabel: '', reason: '', status: 'pending', saved: false })
-const emptyEntry = () => ({ key: `new-${Date.now()}-${Math.random()}`, rollNo: '', name: '', classLabel: '', subjects: '', saved: false })
+const emptyExit = () => ({ key: `new-${Date.now()}-${Math.random()}`, rollNo: '', name: '', grade: '', section: '', classLabel: '', reason: '', status: 'pending', saved: false, manual: true })
+const emptyEntry = () => ({ key: `new-${Date.now()}-${Math.random()}`, rollNo: '', name: '', grade: '', section: '', classLabel: '', subjects: '', saved: false, manual: true })
 
 // Rows saved from this screen sit at the bottom of the sheet, matching the
 // order of a workbook where new entries are added under the last line.
@@ -124,6 +131,9 @@ export default function DataEntry({ date }) {
   const [ncStudentQuery, setNcStudentQuery] = useState('')
   const [ncReduceQty, setNcReduceQty] = useState({})
   const [ncReducing, setNcReducing] = useState('')
+  // Rosters for the roll-number dropdowns, by grade:section.
+  const [rosters, setRosters] = useState({})
+  const [rosterBusy, setRosterBusy] = useState({})
   const [uploadOpen, setUploadOpen] = useState(false)
   const [scanOpen, setScanOpen] = useState(false)
   const bulkSeq = useRef(0)
@@ -374,6 +384,54 @@ export default function DataEntry({ date }) {
   const patch = (setList, index, values) =>
     setList((current) => current.map((row, i) => (i === index ? { ...row, ...values } : row)))
 
+  // The RN dropdown lists the class picked on the row, so a new row never has
+  // a roll number typed by hand.
+  const loadRoster = async (grade, section) => {
+    const key = `${grade}:${section}`
+    setRosterBusy((current) => ({ ...current, [key]: true }))
+    try {
+      const res = await api.rosterStudents({ grade, section, limit: 200 })
+      setRosters((current) => ({ ...current, [key]: res.rows || [] }))
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setRosterBusy((current) => {
+        const next = { ...current }
+        delete next[key]
+        return next
+      })
+    }
+  }
+
+  const pickClass = (setList, index, key) => {
+    const [grade, section] = key ? key.split(':') : ['', '']
+    setList((current) =>
+      current.map((row, i) =>
+        i === index
+          ? {
+              ...row,
+              grade,
+              section,
+              classLabel: grade ? classLabelOf(grade, section) : '',
+              rollNo: '',
+              name: '',
+            }
+          : row
+      )
+    )
+    if (grade) loadRoster(grade, section)
+  }
+
+  const pickRoll = (setList, index, rollNo) => {
+    setList((current) =>
+      current.map((row, i) => {
+        if (i !== index) return row
+        const found = (rosters[classKeyOf(row)] || []).find((student) => student.rollNo === rollNo)
+        return { ...row, rollNo, name: found?.name || '' }
+      })
+    )
+  }
+
   const dropRow = (list, setList, sheet, index) => {
     const row = list[index]
     if (row?.saved && row.rollNo) {
@@ -444,6 +502,12 @@ export default function DataEntry({ date }) {
 
     if (rows.length === 0 && removed[sheet].length === 0) {
       setError('Add at least one row to the sheet first.')
+      return false
+    }
+
+    const waiting = list.find((row) => row.manual && classKeyOf(row) && !row.rollNo.trim())
+    if (waiting) {
+      setError(`Pick a roll number from ${waiting.classLabel} on the new row, or remove the row.`)
       return false
     }
 
@@ -955,15 +1019,66 @@ export default function DataEntry({ date }) {
             exitRows.map((row, index) => (
               <tr key={row.key} className="xls-row">
                 <td className="xls-no">{index + 1}</td>
-                <td className="de-sec">{row.classLabel || '-'}</td>
+                <td className="de-sec">
+                  {row.manual ? (
+                    <select
+                      className="de-input is-sec"
+                      value={classKeyOf(row)}
+                      onChange={(event) => pickClass(setExitRows, index, event.target.value)}
+                    >
+                      <option value="">Pick class</option>
+                      {CLASS_GROUPS.map((group) => (
+                        <optgroup
+                          key={group.grade}
+                          label={classLabelOf(group.grade, 'A').slice(0, 2)}
+                        >
+                          {group.sections.map((section) => (
+                            <option key={section} value={`${group.grade}:${section}`}>
+                              {classLabelOf(group.grade, section)}
+                            </option>
+                          ))}
+                        </optgroup>
+                      ))}
+                    </select>
+                  ) : (
+                    row.classLabel || '-'
+                  )}
+                </td>
                 <td>
-                  <input
-                    className="de-input is-roll"
-                    value={row.rollNo}
-                    placeholder="26A141"
-                    onChange={(event) => patch(setExitRows, index, { rollNo: event.target.value })}
-                    onBlur={(event) => lookup(index, event.target.value, 'exit')}
-                  />
+                  {row.manual ? (
+                    <select
+                      className="de-input is-roll"
+                      value={row.rollNo}
+                      disabled={!classKeyOf(row)}
+                      onFocus={() => {
+                        if (classKeyOf(row) && !rosters[classKeyOf(row)] && !rosterBusy[classKeyOf(row)]) {
+                          loadRoster(row.grade, row.section)
+                        }
+                      }}
+                      onChange={(event) => pickRoll(setExitRows, index, event.target.value)}
+                    >
+                      <option value="">
+                        {!classKeyOf(row)
+                          ? 'Pick class first'
+                          : rosterBusy[classKeyOf(row)]
+                            ? 'Loading…'
+                            : 'Pick RN'}
+                      </option>
+                      {(rosters[classKeyOf(row)] || []).map((student) => (
+                        <option key={student.rollNo} value={student.rollNo}>
+                          {student.rollNo} · {student.name}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      className="de-input is-roll"
+                      value={row.rollNo}
+                      placeholder="26A141"
+                      onChange={(event) => patch(setExitRows, index, { rollNo: event.target.value })}
+                      onBlur={(event) => lookup(index, event.target.value, 'exit')}
+                    />
+                  )}
                 </td>
                 <td className="xls-name">{row.name || '-'}</td>
                 <td>
@@ -1028,15 +1143,66 @@ export default function DataEntry({ date }) {
             entryRows.map((row, index) => (
               <tr key={row.key} className="xls-row">
                 <td className="xls-no">{index + 1}</td>
-                <td className="de-sec">{row.classLabel || '-'}</td>
+                <td className="de-sec">
+                  {row.manual ? (
+                    <select
+                      className="de-input is-sec"
+                      value={classKeyOf(row)}
+                      onChange={(event) => pickClass(setEntryRows, index, event.target.value)}
+                    >
+                      <option value="">Pick class</option>
+                      {CLASS_GROUPS.map((group) => (
+                        <optgroup
+                          key={group.grade}
+                          label={classLabelOf(group.grade, 'A').slice(0, 2)}
+                        >
+                          {group.sections.map((section) => (
+                            <option key={section} value={`${group.grade}:${section}`}>
+                              {classLabelOf(group.grade, section)}
+                            </option>
+                          ))}
+                        </optgroup>
+                      ))}
+                    </select>
+                  ) : (
+                    row.classLabel || '-'
+                  )}
+                </td>
                 <td>
-                  <input
-                    className="de-input is-roll"
-                    value={row.rollNo}
-                    placeholder="26A131"
-                    onChange={(event) => patch(setEntryRows, index, { rollNo: event.target.value })}
-                    onBlur={(event) => lookup(index, event.target.value, 'entry')}
-                  />
+                  {row.manual ? (
+                    <select
+                      className="de-input is-roll"
+                      value={row.rollNo}
+                      disabled={!classKeyOf(row)}
+                      onFocus={() => {
+                        if (classKeyOf(row) && !rosters[classKeyOf(row)] && !rosterBusy[classKeyOf(row)]) {
+                          loadRoster(row.grade, row.section)
+                        }
+                      }}
+                      onChange={(event) => pickRoll(setEntryRows, index, event.target.value)}
+                    >
+                      <option value="">
+                        {!classKeyOf(row)
+                          ? 'Pick class first'
+                          : rosterBusy[classKeyOf(row)]
+                            ? 'Loading…'
+                            : 'Pick RN'}
+                      </option>
+                      {(rosters[classKeyOf(row)] || []).map((student) => (
+                        <option key={student.rollNo} value={student.rollNo}>
+                          {student.rollNo} · {student.name}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      className="de-input is-roll"
+                      value={row.rollNo}
+                      placeholder="26A131"
+                      onChange={(event) => patch(setEntryRows, index, { rollNo: event.target.value })}
+                      onBlur={(event) => lookup(index, event.target.value, 'entry')}
+                    />
+                  )}
                 </td>
                 <td className="xls-name">{row.name || '-'}</td>
                 <td>

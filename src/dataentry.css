@@ -226,6 +226,28 @@
   font-weight: 700;
 }
 
+/* A new row picks its class first, then its roll number from that class. */
+.de-sheet select.de-input {
+  padding-right: 2px;
+  cursor: pointer;
+}
+
+.de-sheet select.de-input:disabled {
+  color: #94a3b8;
+  cursor: default;
+}
+
+.de-input.is-sec {
+  min-width: 88px;
+  color: #1d4ed8;
+  font-weight: 800;
+}
+
+.de-sheet select.de-input.is-roll {
+  min-width: 168px;
+  font-weight: 600;
+}
+
 .de-input.is-status {
   min-width: 130px;
 }
