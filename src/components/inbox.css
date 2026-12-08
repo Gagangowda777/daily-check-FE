@@ -1,7 +1,12 @@
+/* ==========================================================================
+   Message Inbox — Apple Minimalist Surfaces
+   ========================================================================== */
+
 .msg-card {
-  background: #ffffff;
-  border: 1px solid #e6ecf6;
-  border-radius: 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
   overflow: hidden;
 }
 
@@ -10,49 +15,50 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 12px 14px;
-  border-bottom: 1px solid #eef2f9;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
 }
 
 .msg-head h2 {
   margin: 0;
-  font-size: 14px;
-  font-weight: 800;
-  color: #0f172a;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink);
 }
 
 .msg-count {
-  padding: 3px 9px;
+  padding: 3px 10px;
   font-size: 11.5px;
-  font-weight: 800;
-  color: #5b6b85;
-  background: #f1f5fb;
+  font-weight: 600;
+  color: var(--ink-2);
+  background: var(--surface-subtle);
   border-radius: 999px;
   white-space: nowrap;
 }
 
 .msg-count.is-new {
-  color: #1d4ed8;
-  background: #e8efff;
+  color: var(--blue-ink);
+  background: var(--blue-soft);
 }
 
 .msg-list {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 12px 14px;
+  padding: 14px 18px;
 }
 
 .msg-item {
-  padding: 10px 12px;
-  background: #fbfcff;
-  border: 1px solid #eef2f9;
-  border-radius: 12px;
+  padding: 12px 14px;
+  background: rgba(239, 246, 255, 0.65);
+  border: 1px solid var(--line);
+  border-radius: 13px;
 }
 
 .msg-item.is-unread {
-  background: #f5f8ff;
-  border-color: #c7d7fe;
+  background: linear-gradient(180deg, #ffffff 0%, #f4f9ff 100%);
+  border-color: rgba(0, 113, 227, 0.22);
 }
 
 .msg-top {
@@ -63,112 +69,114 @@
 }
 
 .msg-from {
-  font-size: 12.5px;
-  font-weight: 800;
-  color: #0f172a;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .msg-context {
   font-size: 11.5px;
-  color: #64748b;
+  color: var(--muted);
 }
 
 .msg-time {
   margin-left: auto;
   font-size: 11.5px;
   font-variant-numeric: tabular-nums;
-  color: #64748b;
+  color: var(--muted);
   white-space: nowrap;
 }
 
 .msg-title {
   margin: 6px 0 2px;
-  font-size: 13.5px;
-  font-weight: 700;
-  color: #0f172a;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .msg-text {
   margin: 0;
   font-size: 13px;
-  line-height: 1.45;
-  color: #334155;
+  line-height: 1.5;
+  color: var(--ink-2);
   white-space: pre-wrap;
 }
 
 .msg-empty {
   margin: 0;
-  padding: 14px;
+  padding: 18px;
   font-size: 13px;
-  color: #64748b;
+  color: var(--muted);
 }
 
 .msg-body {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 12px 14px 14px;
+  gap: 12px;
+  padding: 14px 18px 18px;
 }
 
 .msg-compose {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .msg-label {
   display: block;
-  margin-bottom: 4px;
+  margin-bottom: 5px;
   font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #475467;
+  color: var(--muted);
 }
 
 .msg-input {
   width: 100%;
-  padding: 9px 11px;
+  padding: 10px 13px;
   font-family: inherit;
-  font-size: 13.5px;
-  color: #0f172a;
-  background: #ffffff;
-  border: 1px solid #dbe3ef;
-  border-radius: 10px;
+  font-size: 14px;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--line-strong);
+  border-radius: 11px;
 }
 
 .msg-input:focus {
-  outline: 2px solid #c7d7fe;
-  border-color: #93b4f7;
+  outline: none;
+  background: #ffffff;
+  border-color: var(--blue);
+  box-shadow: var(--focus-ring);
 }
 
 textarea.msg-input {
-  min-height: 88px;
+  min-height: 92px;
   resize: vertical;
 }
 
 .msg-targets {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 7px;
 }
 
 .msg-chip {
-  padding: 6px 12px;
+  padding: 6px 13px;
   font-family: inherit;
   font-size: 12px;
-  font-weight: 700;
-  color: #475467;
-  background: #ffffff;
-  border: 1px solid #dbe3ef;
+  font-weight: 600;
+  color: var(--ink-2);
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid var(--line-strong);
   border-radius: 999px;
   cursor: pointer;
 }
 
 .msg-chip.is-on {
   color: #ffffff;
-  background: #0b1220;
-  border-color: #0b1220;
+  background: var(--ink);
+  border-color: var(--ink);
 }
 
 .msg-actions {
@@ -178,43 +186,46 @@ textarea.msg-input {
 }
 
 .msg-send {
-  padding: 9px 16px;
+  padding: 9px 18px;
   font-family: inherit;
-  font-size: 12.5px;
-  font-weight: 800;
+  font-size: 13px;
+  font-weight: 600;
   color: #ffffff;
-  background: #2563eb;
-  border: 0;
-  border-radius: 10px;
+  background: var(--btn-primary-bg);
+  border: 1px solid rgba(0, 98, 196, 0.26);
+  border-radius: 11px;
+  box-shadow: var(--btn-primary-shadow);
   cursor: pointer;
 }
 
+.msg-send:hover:not(:disabled) {
+  background: var(--btn-primary-hover);
+}
+
 .msg-send:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: default;
 }
 
 .msg-error {
   margin: 0;
   font-size: 12.5px;
-  font-weight: 600;
-  color: #b42318;
+  font-weight: 500;
+  color: var(--red);
 }
 
 .msg-note {
   margin: 0;
   font-size: 12.5px;
-  font-weight: 600;
-  color: #15803d;
+  font-weight: 500;
+  color: var(--green);
 }
 
 .msg-hint {
   margin: 0;
   font-size: 12px;
-  color: #7b8698;
+  color: var(--muted);
 }
-
-/* ---------- chat-style inbox ---------- */
 
 .chat-error {
   padding: 10px 14px 0;
@@ -233,12 +244,12 @@ textarea.msg-input {
   align-items: center;
   gap: 11px;
   width: 100%;
-  padding: 11px 14px;
+  padding: 12px 16px;
   font-family: inherit;
   text-align: left;
-  background: #ffffff;
+  background: transparent;
   border: 0;
-  border-top: 1px solid #eef2f9;
+  border-top: 1px solid var(--line-subtle);
   cursor: pointer;
 }
 
@@ -247,11 +258,11 @@ textarea.msg-input {
 }
 
 .chat-row:hover {
-  background: #f7faff;
+  background: rgba(0, 113, 227, 0.03);
 }
 
 .chat-row.is-unread {
-  background: #f5f8ff;
+  background: rgba(0, 113, 227, 0.045);
 }
 
 .chat-avatar {
@@ -262,10 +273,10 @@ textarea.msg-input {
   width: 36px;
   height: 36px;
   font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  color: #1d4ed8;
-  background: #e8efff;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--blue-ink);
+  background: var(--blue-soft);
   border-radius: 50%;
 }
 
@@ -284,16 +295,16 @@ textarea.msg-input {
 }
 
 .chat-name {
-  font-size: 13px;
-  font-weight: 800;
-  color: #0f172a;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .chat-time {
   margin-left: auto;
   font-size: 11px;
   font-variant-numeric: tabular-nums;
-  color: #8593a8;
+  color: var(--muted);
   white-space: nowrap;
 }
 
@@ -309,30 +320,30 @@ textarea.msg-input {
   min-width: 0;
   overflow: hidden;
   font-size: 12.5px;
-  color: #64748b;
+  color: var(--muted);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .chat-snippet strong {
-  font-weight: 700;
-  color: #334155;
+  font-weight: 600;
+  color: var(--ink-2);
 }
 
 .chat-row.is-unread .chat-snippet,
 .chat-row.is-unread .chat-snippet strong {
-  color: #0f172a;
+  color: var(--ink);
 }
 
 .chat-row.is-unread .chat-name {
-  color: #1d4ed8;
+  color: var(--blue-ink);
 }
 
 .chat-dot {
   flex: 0 0 auto;
   width: 8px;
   height: 8px;
-  background: #2563eb;
+  background: var(--blue);
   border-radius: 50%;
 }
 
@@ -340,9 +351,9 @@ textarea.msg-input {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 11px 14px;
-  background: #fbfcff;
-  border-bottom: 1px solid #eef2f9;
+  padding: 12px 16px;
+  background: rgba(239, 246, 255, 0.72);
+  border-bottom: 1px solid var(--line);
 }
 
 .chat-back {
@@ -353,15 +364,15 @@ textarea.msg-input {
   height: 30px;
   font-family: inherit;
   font-size: 16px;
-  color: #334155;
+  color: var(--ink);
   background: #ffffff;
-  border: 1px solid #dbe3ef;
-  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
   cursor: pointer;
 }
 
 .chat-back:hover {
-  background: #f1f5fb;
+  background: var(--surface-subtle);
 }
 
 .chat-head-text {
@@ -371,38 +382,38 @@ textarea.msg-input {
 
 .chat-context {
   font-size: 11px;
-  color: #8593a8;
+  color: var(--muted);
 }
 
 .chat-bubbles {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 14px;
-  background: #f7f9fc;
+  gap: 9px;
+  padding: 16px;
+  background: rgba(239, 246, 255, 0.6);
 }
 
 .chat-bubble {
   max-width: min(560px, 88%);
-  padding: 9px 12px 7px;
+  padding: 10px 14px 8px;
   background: #ffffff;
-  border: 1px solid #e6ecf6;
-  border-radius: 14px 14px 14px 4px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  border: 1px solid var(--line);
+  border-radius: 16px 16px 16px 6px;
+  box-shadow: var(--shadow);
 }
 
 .chat-bubble-title {
   margin: 0 0 4px;
-  font-size: 12.5px;
-  font-weight: 800;
-  color: #0f172a;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .chat-bubble-body {
   margin: 0;
   font-size: 13px;
   line-height: 1.5;
-  color: #334155;
+  color: var(--ink-2);
   white-space: pre-wrap;
 }
 
@@ -412,11 +423,11 @@ textarea.msg-input {
   font-size: 10.5px;
   font-variant-numeric: tabular-nums;
   text-align: right;
-  color: #8593a8;
+  color: var(--muted);
 }
 
 .chat-read {
   margin: 0 4px;
   font-size: 11px;
-  color: #8593a8;
+  color: var(--muted);
 }

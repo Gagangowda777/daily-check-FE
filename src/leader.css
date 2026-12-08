@@ -1,7 +1,11 @@
+/* ==========================================================================
+   Class Leader Workspace & Inbox — Apple Minimalist Surfaces
+   ========================================================================== */
+
 .inbox {
   min-height: 100vh;
-  background: #f6f8fc;
-  color: #0f172a;
+  background: transparent;
+  color: var(--ink);
 }
 
 .inbox-head {
@@ -13,44 +17,46 @@
   justify-content: space-between;
   gap: 12px;
   padding: 14px 16px;
-  background: rgba(255, 255, 255, 0.97);
-  border-bottom: 1px solid #e4eaf4;
-  backdrop-filter: blur(8px);
+  background: var(--glass-bg-strong);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
 }
 
 .inbox-head h1 {
   margin: 0;
   font-size: 18px;
-  font-weight: 800;
-  letter-spacing: -0.3px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .inbox-head p {
   margin: 2px 0 0;
   font-size: 12px;
-  color: #64748b;
+  color: var(--muted);
 }
 
 .inbox-signout {
-  padding: 8px;
+  padding: 7px 12px;
   font-family: inherit;
   font-size: 12px;
   font-weight: 600;
-  color: #94a3b8;
+  color: var(--ink-2);
   background: none;
   border: 0;
+  border-radius: 999px;
   cursor: pointer;
 }
 
 .inbox-signout:hover {
-  color: #334155;
-  text-decoration: underline;
+  color: var(--ink);
+  background: var(--surface-subtle);
 }
 
 .inbox-body {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   max-width: 720px;
   margin: 0 auto;
   padding: 14px 14px 28px;
@@ -60,90 +66,96 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 12px;
-  background: #ffffff;
-  border: 1px solid #e6ecf6;
-  border-radius: 12px;
+  padding: 10px 14px;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  box-shadow: var(--glass-specular), var(--glass-shadow);
 }
 
 .inbox-date {
   flex: 1;
   font-size: 13.5px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .inbox-date-input {
-  padding: 6px 8px;
+  padding: 6px 10px;
   font-family: inherit;
   font-size: 12.5px;
-  color: #0f172a;
-  background: #f6f8fc;
-  border: 1px solid #e2e8f2;
-  border-radius: 8px;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
 }
 
 .inbox-today {
-  padding: 7px 11px;
+  padding: 7px 12px;
   font-family: inherit;
   font-size: 12px;
-  font-weight: 700;
-  color: #2f66dd;
-  background: #eef3fd;
-  border: 1px solid #cdddf8;
-  border-radius: 8px;
+  font-weight: 600;
+  color: var(--blue-ink);
+  background: var(--blue-soft);
+  border: 1px solid rgba(0, 113, 227, 0.16);
+  border-radius: 9px;
   cursor: pointer;
 }
 
 .inbox-counters {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 12px;
 }
 
 .inbox-counter {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 12px 14px;
-  background: #ffffff;
-  border: 1px solid #e6ecf6;
-  border-radius: 12px;
+  gap: 3px;
+  padding: 14px 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 
 .inbox-counter strong {
-  font-size: 22px;
-  font-weight: 800;
+  font-size: 24px;
+  font-weight: 700;
   line-height: 1.1;
+  font-variant-numeric: tabular-nums;
 }
 
 .inbox-counter span {
-  font-size: 11.5px;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #7b8698;
+  color: var(--muted);
 }
 
 .inbox-counter.is-unread strong {
-  color: #b42318;
+  color: var(--red);
 }
 
 .inbox-counter.is-acked strong {
-  color: #15803d;
+  color: var(--green);
 }
 
 .inbox-msg {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 14px;
-  background: #ffffff;
-  border: 1px solid #e6ecf6;
-  border-radius: 14px;
+  padding: 16px 18px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 
 .inbox-msg.is-acked {
-  background: #fbfcfe;
+  background: rgba(255, 255, 255, 0.72);
 }
 
 .inbox-msg-top {
@@ -154,69 +166,70 @@
 }
 
 .type-badge {
-  padding: 4px 9px;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
+  padding: 3px 10px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   border-radius: 999px;
 }
 
 .type-update {
-  color: #2f66dd;
-  background: #eef3fd;
+  color: var(--blue-ink);
+  background: var(--blue-soft);
 }
 
 .type-announcement {
-  color: #b45309;
-  background: #fdf3e3;
+  color: var(--amber);
+  background: var(--amber-soft);
 }
 
 .type-authorized-exit {
-  color: #b42318;
-  background: #fdeaea;
+  color: var(--red);
+  background: var(--red-soft);
 }
 
 .type-broadcast {
-  color: #6d28d9;
-  background: #f2ecfd;
+  color: var(--violet);
+  background: var(--violet-soft);
 }
 
 .inbox-msg-time {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
-  color: #7b8698;
+  color: var(--muted);
 }
 
 .inbox-msg-title {
   margin: 2px 0 0;
   font-size: 15px;
-  font-weight: 800;
-  letter-spacing: -0.2px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink);
 }
 
 .inbox-msg-sender {
   margin: 0;
   font-size: 12px;
-  color: #7b8698;
+  color: var(--muted);
 }
 
 .inbox-msg-body {
   margin: 2px 0 0;
   font-size: 13.5px;
   line-height: 1.5;
-  color: #38455c;
+  color: var(--ink-2);
 }
 
 .inbox-msg-exit {
   margin: 0;
-  padding: 8px 10px;
+  padding: 9px 12px;
   font-size: 12.5px;
-  font-weight: 600;
-  color: #b45309;
-  background: #fdf6ea;
-  border: 1px solid #f6e3c4;
-  border-radius: 9px;
+  font-weight: 500;
+  color: var(--amber);
+  background: var(--amber-soft);
+  border: 1px solid rgba(178, 80, 0, 0.16);
+  border-radius: 11px;
 }
 
 .ack-button {
@@ -225,40 +238,47 @@
   margin-top: 6px;
   font-family: inherit;
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 600;
   color: #ffffff;
-  background: #2f66dd;
-  border: 0;
-  border-radius: 11px;
+  background: var(--btn-primary-bg);
+  border: 1px solid rgba(0, 98, 196, 0.26);
+  border-radius: 13px;
+  box-shadow: var(--btn-primary-shadow);
   cursor: pointer;
+  transition: background 0.16s var(--ease-apple), transform 0.12s var(--ease-apple);
 }
 
 .ack-button:hover:not(:disabled) {
-  background: #2454bd;
+  background: var(--btn-primary-hover);
+}
+
+.ack-button:active:not(:disabled) {
+  transform: scale(0.985);
 }
 
 .ack-button:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: default;
 }
 
 .inbox-acked {
   margin: 6px 0 0;
   font-size: 12px;
-  color: #15803d;
+  font-weight: 600;
+  color: var(--green);
 }
 
 .inbox-not-acked {
   margin: 6px 0 0;
   font-size: 12px;
-  color: #7b8698;
+  color: var(--muted);
 }
 
 .inbox-empty {
-  margin: 12px 0;
+  margin: 14px 0;
   font-size: 13px;
   text-align: center;
-  color: #7b8698;
+  color: var(--muted);
 }
 
 /* ---------- class leader workspace ---------- */
@@ -305,8 +325,8 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 0;
-  border-top: 1px solid #f2f5fb;
+  padding: 9px 0;
+  border-top: 1px solid var(--line-subtle);
 }
 
 .attendance-row:first-child {
@@ -315,8 +335,9 @@
 
 .attendance-no {
   flex: 0 0 68px;
-  font-size: 11.5px;
-  color: #7b8698;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
 }
 
 .attendance-name {
@@ -327,51 +348,57 @@
   min-width: 0;
   font-size: 13.5px;
   font-weight: 600;
+  color: var(--ink);
 }
 
 .attendance-actions {
   display: flex;
   flex: 0 0 auto;
-  gap: 4px;
+  gap: 5px;
 }
 
 .attendance-tap {
-  width: 33px;
-  height: 33px;
+  width: 34px;
+  height: 34px;
   font-family: inherit;
   font-size: 12px;
-  font-weight: 800;
-  color: #5b6b85;
-  background: #ffffff;
-  border: 1px solid #dbe3f0;
-  border-radius: 8px;
+  font-weight: 700;
+  color: var(--ink-2);
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
   cursor: pointer;
+  transition: background-color 0.14s var(--ease-apple), transform 0.12s var(--ease-apple);
 }
 
 .attendance-tap:hover:not(:disabled) {
-  background: #f4f7fd;
+  background: #ffffff;
+}
+
+.attendance-tap:active:not(:disabled) {
+  transform: scale(0.95);
 }
 
 .attendance-tap.is-on.att-present {
   color: #ffffff;
-  background: #15803d;
-  border-color: #15803d;
+  background: var(--green);
+  border-color: var(--green);
 }
 
 .attendance-tap.is-on.att-late {
   color: #ffffff;
-  background: #b45309;
-  border-color: #b45309;
+  background: var(--amber);
+  border-color: var(--amber);
 }
 
 .attendance-tap.is-on.att-absent {
   color: #ffffff;
-  background: #d9484b;
-  border-color: #d9484b;
+  background: var(--red);
+  border-color: var(--red);
 }
 
 .attendance-tap:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: default;
 }
 
@@ -390,7 +417,7 @@
   align-items: center;
   gap: 4px 10px;
   padding-bottom: 10px;
-  border-bottom: 1px solid #f2f5fb;
+  border-bottom: 1px solid var(--line-subtle);
 }
 
 .trend-row:last-child {
@@ -400,16 +427,16 @@
 
 .trend-date {
   font-size: 12px;
-  font-weight: 700;
-  color: #46536b;
+  font-weight: 600;
+  color: var(--ink-2);
   white-space: nowrap;
 }
 
 .trend-bars {
   display: flex;
-  height: 10px;
+  height: 9px;
   overflow: hidden;
-  background: #eef2f9;
+  background: var(--surface-well);
   border-radius: 999px;
 }
 
@@ -419,28 +446,28 @@
 }
 
 .trend-bar.is-present {
-  background: #3aa567;
+  background: #28cd41;
 }
 
 .trend-bar.is-late {
-  background: #e0a63a;
+  background: #ff9500;
 }
 
 .trend-bar.is-absent {
-  background: #d9484b;
+  background: #ff3b30;
 }
 
 .trend-numbers {
   grid-column: 2;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .trend-extra {
   grid-column: 2;
   font-size: 11.5px;
-  color: #7b8698;
+  color: var(--muted);
 }
 
 .trend-legend {
@@ -449,7 +476,7 @@
   gap: 14px;
   margin-top: 2px;
   font-size: 11.5px;
-  color: #46536b;
+  color: var(--ink-2);
 }
 
 .trend-legend span {
@@ -462,19 +489,19 @@
   display: inline-block;
   width: 9px;
   height: 9px;
-  border-radius: 2px;
+  border-radius: 3px;
 }
 
 .trend-swatch.is-present {
-  background: #3aa567;
+  background: #28cd41;
 }
 
 .trend-swatch.is-late {
-  background: #e0a63a;
+  background: #ff9500;
 }
 
 .trend-swatch.is-absent {
-  background: #d9484b;
+  background: #ff3b30;
 }
 
 @media (min-width: 600px) {
@@ -491,9 +518,7 @@
   .trend-extra {
     grid-column: 2 / 4;
   }
-}
 
-@media (min-width: 600px) {
   .inbox-head {
     padding: 16px 20px;
   }
