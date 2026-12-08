@@ -1,20 +1,22 @@
-/* Excel & Bulk Data Feeding Styles */
+/* ==========================================================================
+   Excel & Bulk Data Feeding — Apple Minimalist Panel
+   ========================================================================== */
 
 .excel-feed-panel {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  background: var(--card, #ffffff);
-  border: 1px solid var(--line, #e6eaf3);
-  border-radius: var(--radius, 14px);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   padding: 20px;
   box-shadow: var(--shadow);
 }
 
 .excel-feed-tabs {
   display: flex;
-  gap: 6px;
-  border-bottom: 1px solid var(--line, #e6eaf3);
+  gap: 5px;
+  border-bottom: 1px solid var(--line);
   padding-bottom: 12px;
   overflow-x: auto;
   scrollbar-width: none;
@@ -31,70 +33,68 @@
   padding: 8px 14px;
   font-family: inherit;
   font-size: 13px;
-  font-weight: 700;
-  color: var(--ink-2, #475467);
+  font-weight: 600;
+  color: var(--ink-2);
   background: transparent;
   border: 0;
-  border-radius: 9px;
+  border-radius: 10px;
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.15s ease;
+  transition: all 0.16s var(--ease-apple);
 }
 
 .excel-tab-btn:hover {
-  background: var(--sidebar, #f8fafd);
-  color: var(--ink, #0b1220);
+  background: var(--surface-subtle);
+  color: var(--ink);
 }
 
 .excel-tab-btn.is-active {
-  color: var(--blue-ink, #2454bd);
-  background: var(--blue-soft, #eaf0fe);
+  color: var(--blue-ink);
+  background: var(--blue-soft);
 }
 
-/* Dropzone */
 .excel-dropzone {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 32px 20px;
-  border: 2px dashed #cbd5e1;
-  border-radius: 12px;
-  background: #f8fafc;
+  padding: 34px 20px;
+  border: 1.5px dashed rgba(15, 23, 42, 0.18);
+  border-radius: 16px;
+  background: rgba(239, 246, 255, 0.65);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all 0.18s var(--ease-apple);
   text-align: center;
 }
 
 .excel-dropzone:hover {
-  border-color: var(--blue, #2563eb);
-  background: #f0f7ff;
+  border-color: var(--blue);
+  background: var(--blue-soft);
 }
 
 .excel-dropzone.has-file {
-  border-color: var(--green, #15803d);
-  background: #f0fdf4;
+  border-color: var(--green);
+  background: var(--green-soft);
 }
 
 .excel-drop-icon {
   width: 42px;
   height: 42px;
-  color: var(--blue, #2563eb);
+  color: var(--blue);
 }
 
 .excel-drop-text {
   font-size: 14px;
-  font-weight: 700;
-  color: var(--ink, #0b1220);
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .excel-drop-hint {
   font-size: 12px;
-  color: var(--muted, #8a94a6);
+  color: var(--muted);
 }
 
-/* Category select pill bar */
 .excel-category-bar {
   display: flex;
   align-items: center;
@@ -110,23 +110,22 @@
 }
 
 .excel-cat-pill {
-  padding: 6px 12px;
+  padding: 6px 13px;
   font-size: 12.5px;
-  font-weight: 700;
-  border-radius: 8px;
-  border: 1px solid var(--line, #e6eaf3);
-  background: #ffffff;
-  color: var(--ink-2, #475467);
+  font-weight: 600;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--ink-2);
   cursor: pointer;
 }
 
 .excel-cat-pill.is-active {
-  background: var(--ink, #0b1220);
+  background: var(--ink);
   color: #ffffff;
-  border-color: var(--ink, #0b1220);
+  border-color: var(--ink);
 }
 
-/* Preview table */
 .excel-preview-wrap {
   display: flex;
   flex-direction: column;
@@ -143,16 +142,16 @@
 }
 
 .excel-preview-title {
-  font-size: 14px;
-  font-weight: 800;
-  color: var(--ink, #0b1220);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .excel-table-scroll {
   max-height: 320px;
   overflow-y: auto;
-  border: 1px solid var(--line, #e6eaf3);
-  border-radius: 10px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
 }
 
 .excel-preview-table {
@@ -166,54 +165,53 @@
   position: sticky;
   top: 0;
   padding: 10px 14px;
-  background: #f8fafd;
-  border-bottom: 1px solid var(--line, #e6eaf3);
-  font-size: 11px;
-  font-weight: 700;
+  background: rgba(239, 246, 255, 0.94);
+  border-bottom: 1px solid var(--line);
+  font-size: 10.5px;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--muted, #8a94a6);
+  color: var(--muted);
   z-index: 1;
 }
 
 .excel-preview-table td {
   padding: 8px 14px;
-  border-bottom: 1px solid #f1f4fa;
-  color: var(--ink, #0b1220);
+  border-bottom: 1px solid var(--line-subtle);
+  color: var(--ink);
 }
 
 .excel-preview-table tr:hover td {
-  background: #fafbfe;
+  background: rgba(0, 113, 227, 0.03);
 }
 
-/* Paste textarea */
 .excel-paste-box {
   width: 100%;
   padding: 12px 14px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 13px;
   line-height: 1.5;
-  color: var(--ink, #0b1220);
-  background: #fbfcfe;
-  border: 1.5px solid var(--line, #e6eaf3);
-  border-radius: 10px;
+  color: var(--ink);
+  background: rgba(239, 246, 255, 0.72);
+  border: 1px solid var(--line-strong);
+  border-radius: 13px;
   outline: none;
   resize: vertical;
 }
 
 .excel-paste-box:focus {
   background: #ffffff;
-  border-color: var(--blue, #2563eb);
+  border-color: var(--blue);
+  box-shadow: var(--focus-ring);
 }
 
-/* Grid Feeder Row */
 .feed-grid-row {
   display: grid;
   grid-template-columns: 140px 1fr 140px 40px;
   gap: 8px;
   align-items: center;
   padding: 6px 0;
-  border-bottom: 1px solid #f1f4fa;
+  border-bottom: 1px solid var(--line-subtle);
 }
 
 @media (max-width: 640px) {
@@ -222,7 +220,6 @@
   }
 }
 
-/* Import actions */
 .excel-action-bar {
   display: flex;
   align-items: center;
@@ -238,21 +235,21 @@
   padding: 10px 20px;
   font-family: inherit;
   font-size: 13.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: #ffffff;
-  background: var(--blue, #2563eb);
-  border: 0;
-  border-radius: 10px;
+  background: var(--btn-primary-bg);
+  border: 1px solid rgba(0, 98, 196, 0.28);
+  border-radius: 12px;
+  box-shadow: var(--btn-primary-shadow);
   cursor: pointer;
-  transition: background 0.15s ease;
 }
 
-.excel-btn-primary:hover {
-  background: #1d4ed8;
+.excel-btn-primary:hover:not(:disabled) {
+  background: var(--btn-primary-hover);
 }
 
 .excel-btn-primary:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
@@ -264,38 +261,37 @@
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
-  color: var(--ink-2, #475467);
-  background: #ffffff;
-  border: 1px solid var(--line, #e6eaf3);
-  border-radius: 10px;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
   cursor: pointer;
 }
 
 .excel-btn-secondary:hover {
-  background: #f8fafd;
-  color: var(--ink, #0b1220);
+  background: #ffffff;
 }
 
 .badge-import-valid {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 7px;
+  padding: 2px 8px;
   font-size: 11px;
-  font-weight: 700;
-  background: #dcfce7;
-  color: #15803d;
-  border-radius: 6px;
+  font-weight: 600;
+  background: var(--green-soft);
+  color: var(--green);
+  border-radius: 999px;
 }
 
 .badge-import-invalid {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 7px;
+  padding: 2px 8px;
   font-size: 11px;
-  font-weight: 700;
-  background: #fee2e2;
-  color: #991b1b;
-  border-radius: 6px;
+  font-weight: 600;
+  background: var(--red-soft);
+  color: var(--red);
+  border-radius: 999px;
 }

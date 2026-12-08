@@ -1,7 +1,11 @@
+/* ==========================================================================
+   Admin Tracking — Liquid Glass Toolbar + Clean Workbook Grid
+   ========================================================================== */
+
 .trk-wrap {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .trk-bar {
@@ -9,35 +13,39 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  padding: 9px 12px;
-  background: #ffffff;
-  border: 1px solid #e6ecf6;
-  border-radius: 14px;
+  padding: 10px 14px;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  box-shadow: var(--glass-specular), var(--glass-shadow);
 }
 
 .trk-tabs {
   display: inline-flex;
   padding: 3px;
-  background: #eef3fb;
-  border-radius: 10px;
+  background: var(--surface-well);
+  border-radius: 11px;
 }
 
 .trk-tab {
   padding: 7px 14px;
   font-family: inherit;
   font-size: 12.5px;
-  font-weight: 700;
-  color: #475569;
+  font-weight: 600;
+  color: var(--ink-2);
   background: transparent;
   border: 0;
   border-radius: 8px;
   cursor: pointer;
+  transition: all 0.16s var(--ease-apple);
 }
 
 .trk-tab.is-active {
-  color: #0f172a;
+  color: var(--ink);
   background: #ffffff;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+  box-shadow: 0 2px 6px -1px rgba(15, 23, 42, 0.12);
 }
 
 .trk-picker {
@@ -50,24 +58,23 @@
 
 .trk-picker span {
   font-size: 11.5px;
-  font-weight: 700;
-  color: #64748b;
+  font-weight: 600;
+  color: var(--muted);
   white-space: nowrap;
 }
 
 .trk-picker select {
   flex: 1;
   min-width: 0;
-  padding: 8px 10px;
+  padding: 8px 11px;
   font-family: inherit;
-  font-size: 12.5px;
-  color: #0f172a;
-  background: #f8fafd;
-  border: 1px solid #dfe7f3;
-  border-radius: 9px;
+  font-size: 13px;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
 }
 
-/* Announcement days: a date field in place of the old message selector. */
 .trk-day {
   display: flex;
   flex: 1;
@@ -85,19 +92,19 @@
 
 .trk-date span {
   font-size: 11.5px;
-  font-weight: 700;
-  color: #64748b;
+  font-weight: 600;
+  color: var(--muted);
   white-space: nowrap;
 }
 
 .trk-date input {
-  padding: 7px 10px;
+  padding: 7px 11px;
   font-family: inherit;
-  font-size: 12.5px;
-  color: #0f172a;
-  background: #f8fafd;
-  border: 1px solid #dfe7f3;
-  border-radius: 9px;
+  font-size: 13px;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
 }
 
 .trk-day-picker {
@@ -106,48 +113,47 @@
 
 .trk-day-title {
   font-size: 12.5px;
-  font-weight: 700;
-  color: #475569;
+  font-weight: 600;
+  color: var(--ink-2);
 }
 
 .trk-day-empty {
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--muted);
 }
 
 .trk-upload-notice {
   margin: 0;
-  padding: 8px 12px;
-  font-size: 12px;
-  font-weight: 700;
-  color: #166534;
-  background: #dcfce7;
-  border-radius: 9px;
+  padding: 9px 13px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--green);
+  background: var(--green-soft);
+  border-radius: 11px;
 }
 
 .trk-upload {
   display: inline-flex;
   margin-top: 7px;
-  padding: 5px 10px;
+  padding: 5px 11px;
   font-family: inherit;
   font-size: 11.5px;
-  font-weight: 800;
-  color: #1d4ed8;
-  background: #eef4ff;
-  border: 1px solid #d7e3fb;
-  border-radius: 8px;
+  font-weight: 600;
+  color: var(--blue-ink);
+  background: var(--blue-soft);
+  border: 1px solid rgba(0, 113, 227, 0.16);
+  border-radius: 999px;
   cursor: pointer;
 }
 
 .trk-upload:hover {
-  background: #e2ebfd;
+  background: var(--blue-soft-strong);
 }
 
 .trk-upload input {
   display: none;
 }
 
-/* The class leader's own row: take or upload a photo, then save it. */
 .trk-own {
   display: flex;
   flex-direction: column;
@@ -170,24 +176,24 @@
 
 .trk-own-ready {
   font-size: 11.5px;
-  font-weight: 700;
-  color: #15803d;
+  font-weight: 600;
+  color: var(--green);
 }
 
 .trk-own-save {
-  padding: 6px 11px;
+  padding: 6px 13px;
   font-family: inherit;
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 600;
   color: #ffffff;
-  background: #2563eb;
+  background: var(--btn-primary-bg);
   border: 0;
-  border-radius: 8px;
+  border-radius: 999px;
   cursor: pointer;
 }
 
 .trk-own-save:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: default;
 }
 
@@ -195,23 +201,22 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 8px 12px;
+  padding: 8px 13px;
   font-family: inherit;
   font-size: 12px;
-  font-weight: 800;
-  color: #1d4ed8;
-  background: #eef4ff;
-  border: 1px solid #d7e3fb;
-  border-radius: 8px;
+  font-weight: 600;
+  color: var(--blue-ink);
+  background: var(--blue-soft);
+  border: 1px solid rgba(0, 113, 227, 0.16);
+  border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
 }
 
 .trk-new:hover {
-  background: #e2ebfd;
+  background: var(--blue-soft-strong);
 }
 
-/* Summary and filters share one toolbar row so the sheet gets the height. */
 .trk-summary {
   display: flex;
   flex-wrap: wrap;
@@ -219,27 +224,27 @@
 }
 
 .trk-chip {
-  padding: 6px 10px;
+  padding: 6px 12px;
   font-size: 11.5px;
   font-weight: 600;
-  color: #64748b;
+  color: var(--ink-2);
   white-space: nowrap;
-  background: #ffffff;
-  border: 1px solid #e6ecf6;
-  border-radius: 8px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
 }
 
 .trk-chip.is-viewed {
-  color: #15803d;
-  background: #f6fdf8;
-  border-color: #ddf3e4;
+  color: var(--green);
+  background: var(--green-soft);
+  border-color: rgba(29, 131, 72, 0.16);
 }
 
 .trk-chip.is-pending,
 .trk-chip.is-not-sent {
-  color: #64748b;
-  background: #f8fafd;
-  border-color: #e6ecf6;
+  color: var(--muted);
+  background: var(--surface-subtle);
+  border-color: var(--line);
 }
 
 .trk-tools {
@@ -257,67 +262,66 @@
 }
 
 .trk-filter {
-  padding: 7px 12px;
+  padding: 7px 13px;
   font-family: inherit;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
-  color: #475569;
-  background: #ffffff;
-  border: 1px solid #dfe7f3;
+  color: var(--ink-2);
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid var(--line-strong);
   border-radius: 999px;
   cursor: pointer;
 }
 
 .trk-filter.is-active {
   color: #ffffff;
-  background: #2563eb;
-  border-color: #2563eb;
+  background: var(--blue);
+  border-color: var(--blue);
 }
 
 .trk-search {
   width: min(280px, 100%);
   margin-left: auto;
-  padding: 7px 11px;
+  padding: 8px 13px;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1;
-  color: #0f172a;
-  background: #ffffff;
-  border: 1px solid #dfe7f3;
-  border-radius: 9px;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--line-strong);
+  border-radius: 11px;
 }
 
-/* The sheet itself: a plain grid that reads like a workbook, with the header
-   pinned while the administrator scrolls the classes. */
 .trk-sheet {
   overflow: auto;
   max-height: calc(100vh - 250px);
-  background: #ffffff;
-  border: 1px solid #dfe7f3;
-  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 
 .trk-table {
   width: 100%;
   min-width: 760px;
   border-collapse: collapse;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .trk-table th {
   position: sticky;
   top: 0;
   z-index: 1;
-  padding: 10px 12px;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  color: #475569;
+  padding: 11px 14px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--muted);
   text-align: left;
   text-transform: uppercase;
-  background: #eef3fb;
-  border-bottom: 1px solid #dfe7f3;
+  background: #f5f9ff;
+  border-bottom: 1px solid var(--line);
 }
 
 .trk-table th.trk-sno-head {
@@ -325,71 +329,68 @@
 }
 
 .trk-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid #eef2f8;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line-subtle);
   vertical-align: top;
 }
 
 .trk-table tbody tr:nth-child(even) {
-  background: #fafcff;
+  background: rgba(239, 246, 255, 0.36);
 }
 
 .trk-table tbody tr:hover {
-  background: #f1f7ff;
+  background: rgba(0, 113, 227, 0.035);
 }
 
 .trk-sno {
   font-variant-numeric: tabular-nums;
-  color: #94a3b8;
+  color: var(--muted);
 }
 
 .trk-class strong {
   display: block;
-  font-size: 13px;
-  font-weight: 800;
-  color: #0f172a;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .trk-class span {
   display: block;
   margin-top: 2px;
   font-size: 11.5px;
-  color: #64748b;
+  color: var(--muted);
 }
 
 .trk-status {
   display: inline-block;
   padding: 3px 10px;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 600;
   border-radius: 999px;
 }
 
 .trk-status.is-viewed {
-  color: #166534;
-  background: #dcfce7;
+  color: var(--green);
+  background: var(--green-soft);
 }
 
-.trk-status.is-pending {
-  color: #475569;
-  background: #eef2f8;
-}
-
+.trk-status.is-pending,
 .trk-status.is-not-sent {
-  color: #475569;
-  background: #e2e8f0;
+  color: var(--ink-2);
+  background: var(--surface-subtle);
 }
 
 .trk-when {
   display: block;
   margin-top: 5px;
   font-size: 11.5px;
-  color: #475569;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .trk-photo a {
-  font-weight: 700;
-  color: #1d4ed8;
+  font-weight: 600;
+  color: var(--blue);
   text-decoration: none;
 }
 
@@ -401,7 +402,7 @@
   display: block;
   margin-top: 4px;
   font-size: 11.5px;
-  color: #94a3b8;
+  color: var(--muted);
 }
 
 .trk-photo-links {
@@ -415,9 +416,9 @@
 }
 
 .trk-empty {
-  padding: 26px 12px;
-  font-size: 12.5px;
-  color: #64748b;
+  padding: 28px 14px;
+  font-size: 13px;
+  color: var(--muted);
   text-align: center;
 }
 

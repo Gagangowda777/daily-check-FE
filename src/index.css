@@ -1,16 +1,134 @@
+/* ==========================================================================
+   Daily Check — Start Smart Sapphire & Apple Liquid Glass Design System
+   Aligned with Start Smart Alumni Portal visual architecture:
+   - Typography: Plus Jakarta Sans (Display) + Inter (UI) + SF Pro fallback
+   - Palette: Cool porcelain-blue canvas (#f5f9ff), deep sapphire ink (#0b1c3e),
+     cobalt-sapphire primary (#1d5fe6 / #2563eb), sapphire-tinted hairlines
+   - Materials: Drifting ambient sapphire orbs behind frosted Liquid Glass
+     navigation, segmented controls, toolbars, cards, and elevated sheets
+   ========================================================================== */
+
 :root {
-  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue',
-    Arial, sans-serif;
-  color: #101828;
-  background-color: #f7f9fc;
+  /* Typography */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text',
+    'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont,
+    'SF Pro Display', system-ui, sans-serif;
+  --font-mono: 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Start Smart Sapphire Scale */
+  --blue-900: #0b2a6b;
+  --blue-800: #1649b8;
+  --blue-700: #1d5fe6;
+  --blue-600: #2563eb;
+  --blue-500: #3b82f6;
+  --blue-400: #60a5fa;
+  --blue-200: #bfdbfe;
+  --blue-100: #dbeafe;
+  --blue-50: #eff6ff;
+
+  /* Canvas & Surfaces */
+  --bg: #f5f9ff;
+  --bg-grouped: #e9f1fe;
+  --sidebar: rgba(255, 255, 255, 0.72);
+  --card: rgba(255, 255, 255, 0.84);
+  --card-solid: #ffffff;
+  --surface-subtle: rgba(37, 99, 235, 0.055);
+  --surface-hover: rgba(37, 99, 235, 0.09);
+  --surface-well: rgba(37, 99, 235, 0.075);
+
+  /* Sapphire Semantic Ink (WCAG AA verified) */
+  --ink: #0b1c3e;         /* 15.8:1 on white */
+  --ink-2: #4b6184;       /* 6.1:1 on white */
+  --muted: #526789;       /* 5.5:1 on white */
+  --dim: #7b90b2;
+
+  /* Sapphire-Tinted Hairlines */
+  --line: rgba(29, 95, 230, 0.11);
+  --line-subtle: rgba(29, 95, 230, 0.065);
+  --line-strong: rgba(29, 95, 230, 0.2);
+
+  /* Accent & Signal Palette */
+  --blue: #1d5fe6;
+  --blue-hover: #2563eb;
+  --blue-press: #1649b8;
+  --blue-soft: rgba(37, 99, 235, 0.1);
+  --blue-soft-strong: rgba(37, 99, 235, 0.16);
+  --blue-ink: #1649b8;
+
+  --green: #15803d;
+  --green-soft: rgba(48, 209, 88, 0.14);
+  --amber: #b45309;
+  --amber-soft: rgba(245, 158, 11, 0.14);
+  --red: #c81e1e;
+  --red-soft: rgba(239, 68, 68, 0.11);
+  --violet: #6d28d9;
+  --violet-soft: rgba(124, 58, 237, 0.11);
+
+  /* Liquid Glass Materials */
+  --glass-bg: rgba(255, 255, 255, 0.74);
+  --glass-bg-strong: rgba(255, 255, 255, 0.88);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.58);
+  --glass-blur: blur(28px) saturate(190%);
+  --glass-blur-sm: blur(18px) saturate(170%);
+  --glass-blur-heavy: blur(32px) saturate(195%);
+  --glass-border: rgba(255, 255, 255, 0.94);
+  --glass-outline: rgba(29, 95, 230, 0.09);
+  --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --glass-shadow:
+    0 0 0 1px rgba(29, 95, 230, 0.08),
+    0 4px 14px rgba(11, 42, 107, 0.05),
+    0 18px 40px -16px rgba(29, 95, 230, 0.16);
+  --glass-shadow-elevated:
+    0 0 0 1px rgba(29, 95, 230, 0.1),
+    0 14px 34px -10px rgba(11, 42, 107, 0.14),
+    0 28px 64px -22px rgba(29, 95, 230, 0.2);
+
+  /* Start Smart Signature Primary Gradient Button */
+  --btn-primary-bg: linear-gradient(180deg, #2b74ff 0%, #1d5fe6 100%);
+  --btn-primary-hover: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+  --btn-primary-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 1px 2px rgba(11, 42, 107, 0.1),
+    0 10px 22px -8px rgba(29, 95, 230, 0.55);
+
+  /* Radii & Blue-Tinted Depth Shadows */
+  --radius: 18px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --radius-pill: 9999px;
+  --shadow:
+    0 0 0 1px rgba(29, 95, 230, 0.075),
+    0 2px 6px rgba(11, 42, 107, 0.035),
+    0 10px 28px -12px rgba(29, 95, 230, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --shadow-hover:
+    0 0 0 1px rgba(29, 95, 230, 0.18),
+    0 4px 14px rgba(11, 42, 107, 0.055),
+    0 18px 40px -16px rgba(29, 95, 230, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98);
+
+  /* Motion & Focus */
+  --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+  --focus-ring: 0 0 0 4px rgba(37, 99, 235, 0.16);
+
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background-color: var(--bg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 *,
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg);
 }
 
 html,
@@ -21,12 +139,228 @@ body,
 
 body {
   margin: 0;
+  color: var(--ink);
+  background-color: var(--bg);
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  font-weight: 500;
+  line-height: 1.56;
+  overflow-x: hidden;
 }
 
-button {
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  letter-spacing: -0.028em;
+  color: var(--ink);
+}
+
+button,
+input,
+select,
+textarea {
   font-family: inherit;
 }
 
-input {
-  font-family: inherit;
+:is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* ==========================================================================
+   Drifting Ambient Sapphire Orbs (Refracted through Liquid Glass chrome)
+   ========================================================================== */
+
+.ambient-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.ambient-orb {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+.ambient-orb-1 {
+  top: -10%;
+  left: 2%;
+  width: 560px;
+  height: 560px;
+  background: radial-gradient(
+    circle,
+    rgba(29, 95, 230, 0.13) 0%,
+    rgba(59, 130, 246, 0.04) 55%,
+    transparent 74%
+  );
+  filter: blur(76px);
+  animation: drift-one 28s infinite ease-in-out;
+}
+
+.ambient-orb-2 {
+  bottom: 6%;
+  right: 4%;
+  width: 580px;
+  height: 580px;
+  background: radial-gradient(
+    circle,
+    rgba(59, 130, 246, 0.12) 0%,
+    rgba(147, 197, 253, 0.04) 55%,
+    transparent 74%
+  );
+  filter: blur(84px);
+  animation: drift-two 32s infinite ease-in-out;
+}
+
+.ambient-orb-3 {
+  top: 46%;
+  left: 40%;
+  width: 480px;
+  height: 480px;
+  background: radial-gradient(
+    circle,
+    rgba(96, 165, 250, 0.1) 0%,
+    rgba(191, 219, 254, 0.03) 55%,
+    transparent 74%
+  );
+  filter: blur(80px);
+  animation: drift-three 36s infinite ease-in-out;
+}
+
+@keyframes drift-one {
+  0% {
+    transform: translate(0) scale(1);
+  }
+  33% {
+    transform: translate(4vw, 6vh) scale(1.1);
+  }
+  66% {
+    transform: translate(-3vw, 3vh) scale(0.96);
+  }
+  to {
+    transform: translate(0) scale(1);
+  }
+}
+
+@keyframes drift-two {
+  0% {
+    transform: translate(0) scale(1);
+  }
+  50% {
+    transform: translate(-5vw, -4vh) scale(1.08);
+  }
+  to {
+    transform: translate(0) scale(1);
+  }
+}
+
+@keyframes drift-three {
+  0% {
+    transform: translate(0) scale(1);
+  }
+  40% {
+    transform: translate(3vw, -7vh) scale(0.95);
+  }
+  80% {
+    transform: translate(-2vw, 3vh) scale(1.06);
+  }
+  to {
+    transform: translate(0) scale(1);
+  }
+}
+
+@keyframes page-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Sapphire-tinted slim scrollbars matching Alumni Portal */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(29, 95, 230, 0.25) transparent;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(29, 95, 230, 0.22);
+  border-radius: 99px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(29, 95, 230, 0.42);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* ==========================================================================
+   Accessibility Fallbacks (Apple HIG: Liquid Glass › Accessibility states)
+   ========================================================================== */
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --sidebar: #ffffff;
+    --card: #ffffff;
+    --glass-bg: #ffffff;
+    --glass-bg-strong: #ffffff;
+    --glass-bg-subtle: #f5f9ff;
+    --glass-blur: none;
+    --glass-blur-sm: none;
+    --glass-blur-heavy: none;
+    --glass-border: rgba(29, 95, 230, 0.18);
+    --glass-specular: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --ink: #000000;
+    --ink-2: #1e293b;
+    --muted: #334155;
+    --line: rgba(11, 42, 107, 0.26);
+    --line-subtle: rgba(11, 42, 107, 0.16);
+    --line-strong: rgba(11, 42, 107, 0.38);
+    --sidebar: #ffffff;
+    --card: #ffffff;
+    --glass-bg: #ffffff;
+    --glass-bg-strong: #ffffff;
+    --glass-blur: none;
+    --glass-blur-sm: none;
+    --glass-blur-heavy: none;
+    --blue: #0b2a6b;
+    --blue-ink: #081e4f;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

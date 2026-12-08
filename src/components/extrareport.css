@@ -1,9 +1,11 @@
-/* Extra class (ER) report: filters, totals and the served-by-student sheet. */
+/* ==========================================================================
+   Extra Class (ER) Report — Liquid Glass Filter Bar + Porcelain Sheet
+   ========================================================================== */
 
 .ecr {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .ecr-bar {
@@ -11,20 +13,22 @@
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 12px;
-  padding: 12px 14px;
-  background: #ffffff;
-  border: 1px solid #dbe4f0;
-  border-radius: 10px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  padding: 13px 16px;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  box-shadow: var(--glass-specular), var(--glass-shadow);
 }
 
 .ecr-field {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
-  color: #64748b;
+  color: var(--muted);
 }
 
 .ecr-bar .ghost-button {
@@ -33,47 +37,51 @@
 
 .ecr-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
 }
 
 .ecr-stat {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 12px 14px;
-  background: #ffffff;
-  border: 1px solid #dbe4f0;
-  border-radius: 10px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  padding: 15px 17px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 
 .ecr-stat span {
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
-  color: #64748b;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 .ecr-stat strong {
-  font-size: 20px;
+  font-size: 24px;
   font-weight: 700;
-  color: #0f172a;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
 }
 
 .ecr-stat strong.is-ok {
-  color: #15803d;
+  color: var(--green);
 }
 
 .ecr-stat strong.is-alert {
-  color: #b42318;
+  color: var(--red);
 }
 
 .ecr-sheet {
-  background: #ffffff;
-  border: 1px solid #dbe4f0;
-  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   overflow: hidden;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  box-shadow: var(--shadow);
 }
 
 .ecr-sheet-head {
@@ -81,27 +89,28 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 14px;
-  border-bottom: 1px solid #e2e8f2;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
 }
 
 .ecr-sheet-head h2 {
   margin: 0;
-  font-size: 14px;
-  font-weight: 700;
-  color: #0f172a;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink);
 }
 
 .ecr-sheet-head p {
   margin: 3px 0 0;
-  font-size: 11.5px;
-  color: #64748b;
+  font-size: 12px;
+  color: var(--muted);
 }
 
 .ecr-meta {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
-  color: #64748b;
+  color: var(--muted);
   white-space: nowrap;
 }
 
@@ -112,25 +121,26 @@
 .ecr-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .ecr-table th {
-  padding: 9px 12px;
+  padding: 10px 14px;
   text-align: left;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: #475569;
-  background: #f7f9fd;
-  border-bottom: 1px solid #e2e8f2;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: rgba(239, 246, 255, 0.85);
+  border-bottom: 1px solid var(--line);
   white-space: nowrap;
 }
 
 .ecr-table td {
-  padding: 9px 12px;
-  color: #0f172a;
-  border-bottom: 1px solid #eef2f8;
+  padding: 10px 14px;
+  color: var(--ink);
+  border-bottom: 1px solid var(--line-subtle);
 }
 
 .ecr-table tbody tr:last-child td {
@@ -138,38 +148,39 @@
 }
 
 .ecr-no {
-  color: #94a3b8;
+  color: var(--muted);
 }
 
 .ecr-roll {
   font-variant-numeric: tabular-nums;
-  color: #475569;
+  color: var(--ink-2);
 }
 
 .ecr-empty {
-  padding: 26px 14px;
+  padding: 28px 14px;
   text-align: center;
-  color: #64748b;
+  color: var(--muted);
 }
 
 .ecr-chip {
   display: inline-block;
-  min-width: 22px;
-  padding: 2px 7px;
+  min-width: 24px;
+  padding: 2px 8px;
   text-align: center;
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   border-radius: 999px;
-  color: #475569;
-  background: #f1f5f9;
+  color: var(--ink-2);
+  background: var(--surface-subtle);
 }
 
 .ecr-chip.is-ok {
-  color: #15803d;
-  background: #eefaf2;
+  color: var(--green);
+  background: var(--green-soft);
 }
 
 .ecr-chip.is-alert {
-  color: #b42318;
-  background: #fef3f2;
+  color: var(--red);
+  background: var(--red-soft);
 }

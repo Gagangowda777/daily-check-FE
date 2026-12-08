@@ -1,7 +1,11 @@
+/* ==========================================================================
+   Class Teacher Dashboard — Apple Minimalist Surfaces
+   ========================================================================== */
+
 .teacher {
   min-height: 100vh;
-  background: #f6f8fc;
-  color: #0f172a;
+  background: transparent;
+  color: var(--ink);
 }
 
 .teacher-head {
@@ -13,22 +17,23 @@
   justify-content: space-between;
   gap: 12px;
   padding: 14px 16px;
-  background: rgba(255, 255, 255, 0.97);
-  border-bottom: 1px solid #e4eaf4;
-  backdrop-filter: blur(8px);
+  background: var(--glass-bg-strong);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
 }
 
 .teacher-head h1 {
   margin: 0;
   font-size: 18px;
-  font-weight: 800;
-  letter-spacing: -0.3px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .teacher-head p {
   margin: 2px 0 0;
   font-size: 12px;
-  color: #64748b;
+  color: var(--muted);
 }
 
 .teacher-head-right {
@@ -38,11 +43,11 @@
 }
 
 .progress-chip {
-  padding: 5px 10px;
+  padding: 5px 11px;
   font-size: 11.5px;
-  font-weight: 800;
-  color: #15803d;
-  background: #e8f7ee;
+  font-weight: 600;
+  color: var(--green);
+  background: var(--green-soft);
   border-radius: 999px;
   white-space: nowrap;
 }
@@ -50,16 +55,17 @@
 .teacher-body {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
   max-width: 1040px;
   margin: 0 auto;
   padding: 14px 14px 24px;
 }
 
 .t-card {
-  background: #ffffff;
-  border: 1px solid #e6ecf6;
-  border-radius: 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
   overflow: hidden;
 }
 
@@ -68,49 +74,52 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 12px 14px;
-  border-bottom: 1px solid #eef2f9;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
 }
 
 .t-card-head h2 {
   margin: 0;
-  font-size: 14px;
-  font-weight: 800;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink);
 }
 
 .t-count {
-  padding: 3px 9px;
+  padding: 3px 10px;
   font-size: 11.5px;
-  font-weight: 800;
-  color: #5b6b85;
-  background: #f1f5fb;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+  background: var(--surface-subtle);
   border-radius: 999px;
   white-space: nowrap;
 }
 
 .t-count.is-ok {
-  color: #15803d;
-  background: #e8f7ee;
+  color: var(--green);
+  background: var(--green-soft);
 }
 
 .t-count.is-alert {
-  color: #b42318;
-  background: #fdeaea;
+  color: var(--red);
+  background: var(--red-soft);
 }
 
 .t-body {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 10px 14px 14px;
+  padding: 12px 18px 16px;
 }
 
 .t-row {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 10px 0;
-  border-top: 1px solid #f2f5fb;
+  padding: 11px 0;
+  border-top: 1px solid var(--line-subtle);
 }
 
 .t-row:first-child {
@@ -118,7 +127,6 @@
   border-top: 0;
 }
 
-/* Overview: one line per area of the day, each linking to its screen. */
 .ov-list {
   display: flex;
   flex-direction: column;
@@ -131,9 +139,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 8px;
-  padding: 10px 0;
-  border-top: 1px solid #f2f5fb;
+  gap: 4px 10px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line-subtle);
 }
 
 .ov-item:first-child {
@@ -142,9 +150,9 @@
 }
 
 .ov-item a {
-  font-size: 13.5px;
-  font-weight: 700;
-  color: #1d4ed8;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--blue);
   text-decoration: none;
 }
 
@@ -154,7 +162,7 @@
 
 .ov-detail {
   font-size: 12px;
-  color: #7b8698;
+  color: var(--muted);
 }
 
 .ov-item .t-count {
@@ -171,13 +179,13 @@
 
 .t-row-sub {
   font-size: 12px;
-  color: #7b8698;
+  color: var(--muted);
 }
 
 .minutes {
   font-size: 12px;
-  font-weight: 800;
-  color: #b45309;
+  font-weight: 700;
+  color: var(--amber);
   font-variant-numeric: tabular-nums;
 }
 
@@ -189,36 +197,48 @@
 }
 
 .tap {
-  min-height: 38px;
-  padding: 0 12px;
+  min-height: 36px;
+  padding: 0 13px;
   font-family: inherit;
   font-size: 12.5px;
-  font-weight: 700;
-  color: #2f66dd;
-  background: #eef3fd;
-  border: 1px solid #cdddf8;
-  border-radius: 9px;
+  font-weight: 600;
+  color: var(--blue-ink);
+  background: var(--blue-soft);
+  border: 1px solid rgba(0, 113, 227, 0.16);
+  border-radius: 10px;
   cursor: pointer;
+  transition:
+    background-color 0.16s var(--ease-apple),
+    border-color 0.16s var(--ease-apple),
+    transform 0.12s var(--ease-apple);
 }
 
 .tap:hover:not(:disabled) {
-  background: #e3ecfc;
+  background: var(--blue-soft-strong);
+}
+
+.tap:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .tap.is-quiet {
-  color: #46536b;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.8);
+  border-color: var(--line-strong);
+}
+
+.tap.is-quiet:hover:not(:disabled) {
   background: #ffffff;
-  border-color: #dbe3f0;
 }
 
 .tap.is-good {
-  color: #15803d;
-  background: #e8f7ee;
-  border-color: #c6ecd4;
+  color: var(--green);
+  background: var(--green-soft);
+  border-color: rgba(29, 131, 72, 0.2);
 }
 
 .tap:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: default;
 }
 
@@ -234,24 +254,27 @@
 }
 
 .subject-chip {
-  padding: 5px 10px;
+  padding: 5px 11px;
   font-family: inherit;
   font-size: 12px;
-  font-weight: 700;
-  color: #46536b;
-  background: #f4f7fd;
-  border: 1px dashed #c3d2ea;
+  font-weight: 600;
+  color: var(--ink-2);
+  background: var(--surface-subtle);
+  border: 1px dashed rgba(15, 23, 42, 0.18);
   border-radius: 999px;
   cursor: pointer;
+  transition: background-color 0.16s var(--ease-apple), border-color 0.16s var(--ease-apple);
 }
 
 .subject-chip:hover:not(:disabled) {
-  background: #e9f0fb;
+  background: var(--blue-soft);
+  color: var(--blue-ink);
   border-style: solid;
+  border-color: rgba(0, 113, 227, 0.24);
 }
 
 .subject-chip:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: default;
 }
 
@@ -266,7 +289,6 @@
   max-width: 110px;
 }
 
-/* The NE checkbox sits inline with the count it belongs to. */
 .t-check {
   display: inline-flex;
   align-items: center;
@@ -279,16 +301,16 @@
   width: 16px;
   height: 16px;
   margin: 0;
+  accent-color: var(--blue);
 }
 
-/* Who the NC count came from, listed under the tracker. */
 .nc-list {
   display: flex;
   flex-direction: column;
   gap: 8px;
   margin-top: 4px;
   padding-top: 10px;
-  border-top: 1px solid #f2f5fb;
+  border-top: 1px solid var(--line-subtle);
 }
 
 .nc-list-head {
@@ -300,9 +322,9 @@
 
 .nc-list-head h3 {
   margin: 0;
-  font-size: 12.5px;
-  font-weight: 800;
-  color: #0f172a;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .nc-students {
@@ -318,21 +340,21 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 8px 10px;
-  background: #fbfdff;
-  border: 1px solid #e6ecf6;
-  border-radius: 8px;
+  padding: 10px 12px;
+  background: rgba(239, 246, 255, 0.65);
+  border: 1px solid var(--line);
+  border-radius: 12px;
 }
 
 .nc-students strong {
-  font-size: 12.5px;
-  font-weight: 800;
-  color: #0f172a;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .nc-student-meta {
   font-size: 11.5px;
-  color: #64748b;
+  color: var(--muted);
 }
 
 .nc-reduce {
@@ -349,16 +371,16 @@
   text-align: center;
   font: inherit;
   font-size: 12.5px;
-  color: #0f172a;
-  background: #fff;
-  border: 1px solid #d8e0ec;
+  color: var(--ink);
+  background: #ffffff;
+  border: 1px solid var(--line-strong);
   border-radius: 8px;
 }
 
 .t-ack-done {
   font-size: 11.5px;
-  font-weight: 700;
-  color: #15803d;
+  font-weight: 600;
+  color: var(--green);
   white-space: nowrap;
 }
 
@@ -368,7 +390,7 @@
   gap: 8px;
   margin: 0;
   font-size: 12.5px;
-  color: #5b6b85;
+  color: var(--ink-2);
 }
 
 @media (min-width: 600px) {
@@ -384,34 +406,33 @@
 .t-stack {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .tap.is-danger {
-  color: #b42318;
-  background: #fdeaea;
-  border-color: #f3c5c9;
+  color: var(--red);
+  background: var(--red-soft);
+  border-color: rgba(215, 0, 21, 0.18);
 }
 
-/* The Admin data sheet sets a student's status straight from the row. */
 .t-status-select {
   min-width: 132px;
   height: 30px;
-  padding: 0 9px;
+  padding: 0 10px;
   font-family: inherit;
   font-size: 12px;
-  font-weight: 700;
-  color: #0f172a;
-  background: #f8fafd;
-  border: 1px solid #dfe7f3;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
   border-radius: 999px;
   cursor: pointer;
 }
 
 .t-status-select:focus {
   outline: none;
-  border-color: #4f7df0;
-  box-shadow: 0 0 0 3px rgba(79, 125, 240, 0.16);
+  border-color: var(--blue);
+  box-shadow: var(--focus-ring);
 }
 
 .t-status-select:disabled {
@@ -420,41 +441,40 @@
 }
 
 .t-status-select.st-pending {
-  color: #b45309;
-  background: #fef3e2;
-  border-color: #f6e2c4;
+  color: var(--amber);
+  background: var(--amber-soft);
+  border-color: rgba(178, 80, 0, 0.18);
 }
 
 .t-status-select.st-acknowledged {
-  color: #2563eb;
-  background: #e8f0fe;
-  border-color: #d5e2fb;
+  color: var(--blue-ink);
+  background: var(--blue-soft);
+  border-color: rgba(0, 113, 227, 0.18);
 }
 
 .t-status-select.st-absent {
-  color: #b42318;
-  background: #fef3f2;
-  border-color: #f6d5d2;
+  color: var(--red);
+  background: var(--red-soft);
+  border-color: rgba(215, 0, 21, 0.18);
 }
 
 .t-status-select.st-excused {
-  color: #475569;
-  background: #eef2f9;
+  color: var(--ink-2);
+  background: var(--surface-subtle);
 }
 
 .t-status-select.st-resolved {
-  color: #15803d;
-  background: #eefaf2;
-  border-color: #c9ecd8;
+  color: var(--green);
+  background: var(--green-soft);
+  border-color: rgba(29, 131, 72, 0.18);
 }
 
 .t-status-select.st-handed-over {
-  color: #6d28d9;
-  background: #f3ecfe;
-  border-color: #e2d6fb;
+  color: var(--violet);
+  background: var(--violet-soft);
+  border-color: rgba(137, 68, 171, 0.2);
 }
 
-/* Class picker beside the date: the teacher reads every class, marks one. */
 .class-field {
   display: flex;
   align-items: center;
@@ -463,6 +483,6 @@
 
 .control-label {
   font-size: 12px;
-  font-weight: 700;
-  color: #64748b;
+  font-weight: 600;
+  color: var(--muted);
 }

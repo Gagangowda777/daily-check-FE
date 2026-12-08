@@ -1,21 +1,25 @@
+/* ==========================================================================
+   Transport In-Charge & Route Management — Apple Minimalist + Liquid Glass
+   ========================================================================== */
+
 .tr-body {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .tr-summary {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: 12px;
 }
 
 .tr-stat {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   padding: 16px 18px;
-  background: #ffffff;
+  background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
@@ -23,15 +27,16 @@
 
 .tr-stat strong {
   font-size: 30px;
-  font-weight: 800;
-  letter-spacing: -0.6px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
 
 .tr-stat span {
   font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.07em;
+  font-weight: 600;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -45,23 +50,26 @@
 }
 
 .tr-stat.is-late strong {
-  color: #b42318;
+  color: var(--red);
 }
 
+/* Functional Layer: Liquid Glass Control Bar */
 .tr-controls {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 12px;
-  background: #ffffff;
-  border: 1px solid var(--line);
+  padding: 12px 14px;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  box-shadow: var(--glass-specular), var(--glass-shadow);
 }
 
 .tr-tabs {
   display: flex;
-  gap: 6px;
+  gap: 5px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -74,35 +82,44 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 12px;
+  padding: 7px 13px;
   font-family: inherit;
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
-  color: #4a5568;
+  color: var(--ink-2);
   background: transparent;
-  border: 0;
-  border-radius: 9px;
+  border: 1px solid transparent;
+  border-radius: 10px;
   cursor: pointer;
+  transition: all 0.16s var(--ease-apple);
+}
+
+.tr-tab:hover:not(.is-active) {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.56);
 }
 
 .tr-tab.is-active {
   color: var(--blue-ink);
-  background: var(--blue-soft);
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.1);
 }
 
 .tr-tab-count {
   padding: 1px 7px;
   font-size: 11px;
-  font-weight: 800;
-  color: #5b6b85;
-  background: #eef2f9;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+  background: var(--surface-subtle);
   border-radius: 999px;
 }
 
 .tr-tab.is-active .tr-tab-count {
   color: var(--blue-ink);
-  background: #ffffff;
+  background: var(--blue-soft);
 }
 
 .tr-search {
@@ -113,8 +130,8 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 13px 14px;
-  background: #ffffff;
+  padding: 15px 18px;
+  background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
@@ -140,21 +157,22 @@
 
 .tr-route-id {
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 700;
+  letter-spacing: -0.015em;
   color: var(--ink);
 }
 
 .tr-status {
-  padding: 2px 8px;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
+  padding: 2px 9px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   border-radius: 999px;
 }
 
 .tr-status.is-late {
-  color: #b42318;
+  color: var(--red);
   background: var(--red-soft);
 }
 
@@ -199,11 +217,11 @@
 .tr-route-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   padding: 0;
   font-family: inherit;
   font-size: inherit;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--ink);
   background: none;
   border: 0;
@@ -211,7 +229,7 @@
 }
 
 .tr-route-toggle:hover {
-  color: var(--blue-ink);
+  color: var(--blue);
 }
 
 .tr-route-toggle span {
@@ -227,12 +245,12 @@
 }
 
 .tr-save-tools > span {
-  padding: 3px 8px;
+  padding: 3px 9px;
   font-size: 11px;
-  font-weight: 800;
-  color: #92400e;
-  background: #fff7e6;
-  border-radius: 4px;
+  font-weight: 600;
+  color: var(--amber);
+  background: var(--amber-soft);
+  border-radius: 999px;
 }
 
 .tr-override-toggle {
@@ -257,15 +275,6 @@
   scrollbar-width: thin;
 }
 
-.tr-students::-webkit-scrollbar {
-  width: 8px;
-}
-
-.tr-students::-webkit-scrollbar-thumb {
-  background: #d7dfec;
-  border-radius: 999px;
-}
-
 .tr-students-head {
   margin: 0 0 6px;
   font-size: 12px;
@@ -276,18 +285,18 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 7px 4px;
+  padding: 7px 6px;
   font-size: 13px;
-  border-radius: 8px;
+  border-radius: 9px;
 }
 
 .tr-student:hover {
-  background: #f6f9fd;
+  background: var(--surface-subtle);
 }
 
 .tr-student input {
-  width: 18px;
-  height: 18px;
+  width: 17px;
+  height: 17px;
   accent-color: var(--blue);
 }
 
@@ -304,14 +313,14 @@
 .tr-student-late {
   margin-left: auto;
   font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #b42318;
+  color: var(--red);
 }
 
 .tr-student.is-off .tr-student-name {
-  color: #9aa4b4;
+  color: var(--muted);
   text-decoration: line-through;
 }
 
@@ -329,16 +338,16 @@
 }
 
 .tr-route-details span {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--muted);
 }
 
 .tr-route-details strong {
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 13.5px;
+  font-weight: 600;
   color: var(--ink);
 }
 
@@ -364,8 +373,8 @@
 }
 
 .tr-route-students-head strong {
-  font-size: 13px;
-  font-weight: 800;
+  font-size: 13.5px;
+  font-weight: 600;
   color: var(--ink);
 }
 
@@ -389,12 +398,13 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 7px 4px;
-  border-bottom: 1px solid #edf1f8;
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--line-subtle);
 }
 
 .tr-route-student.is-changed {
-  background: #f2f8ff;
+  background: var(--blue-soft);
+  border-radius: 8px;
 }
 
 .tr-route-student-name {
@@ -406,8 +416,8 @@
 
 .tr-route-student-name strong {
   overflow: hidden;
-  font-size: 12.5px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--ink);
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -428,7 +438,7 @@
   min-width: 140px;
   padding: 4px 8px;
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .tr-route-add {
@@ -437,7 +447,7 @@
   align-items: center;
   gap: 8px;
   padding: 10px 4px 2px;
-  border-top: 1px dashed var(--line);
+  border-top: 1px solid var(--line-subtle);
 }
 
 .tr-route-add > input,
@@ -464,11 +474,11 @@
 
 .tr-route-students-error {
   font-weight: 600;
-  color: #b42318;
+  color: var(--red);
 }
 
 .tr-empty {
-  margin: 10px 0;
+  margin: 12px 0;
   font-size: 13px;
   text-align: center;
   color: var(--muted);

@@ -1,17 +1,19 @@
-/* Super admin final approval: one flat approval sheet, one review page. */
+/* ==========================================================================
+   Super Admin Final Approval — Apple Minimalist Review Surface
+   ========================================================================== */
 
 .sa-wrap,
 .sa-review {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .sa-back {
   align-self: flex-start;
-  font-size: 12px;
-  font-weight: 700;
-  color: #1d4ed8;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--blue);
   text-decoration: none;
 }
 
@@ -25,17 +27,21 @@
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  padding: 12px 14px;
-  background: #ffffff;
-  border: 1px solid #dbe4f0;
-  border-radius: 10px;
+  padding: 16px 18px;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  box-shadow: var(--glass-specular), var(--glass-shadow);
 }
 
 .sa-review-head h2 {
   margin: 0;
-  font-size: 15px;
-  font-weight: 800;
-  color: #0f172a;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.018em;
+  color: var(--ink);
 }
 
 .sa-review-head .t-row-sub {
@@ -52,9 +58,9 @@
 
 .sa-nc-head h3 {
   margin: 0;
-  font-size: 13px;
-  font-weight: 800;
-  color: #0f172a;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .sa-nc-list {
@@ -71,32 +77,32 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 8px 10px;
-  background: #fbfcff;
-  border: 1px solid #e7edf7;
-  border-radius: 8px;
+  padding: 10px 12px;
+  background: rgba(239, 246, 255, 0.65);
+  border: 1px solid var(--line);
+  border-radius: 12px;
 }
 
 .sa-nc-row.is-reduced {
-  background: #f0faf3;
-  border-color: #c3e8d1;
+  background: var(--green-soft);
+  border-color: rgba(29, 131, 72, 0.22);
 }
 
 .sa-nc-main {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
   min-width: 0;
 }
 
 .sa-nc-main strong {
-  font-size: 12.5px;
-  font-weight: 800;
-  color: #0f172a;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .sa-nc-row.is-reduced .sa-nc-main strong {
-  color: #15803d;
+  color: var(--green);
 }
 
 .sa-nc-reduce {
@@ -127,36 +133,39 @@
 
 .sa-note {
   flex: 1 1 220px;
-  height: 34px;
+  height: 36px;
 }
 
-/* Bulk action sits at the right edge of the approval sheet's header. */
 .sa-approve-all {
-  min-height: 30px;
-  padding: 0 14px;
-  font-weight: 800;
+  min-height: 32px;
+  padding: 0 15px;
+  font-weight: 600;
   white-space: nowrap;
 }
 
-/* Interactive summary cards: click to filter the approval sheet. */
 .sa-wrap .stat.is-clickable {
   font-family: inherit;
   text-align: left;
   cursor: pointer;
-  transition: box-shadow 120ms ease, border-color 120ms ease, transform 120ms ease;
+  transition:
+    box-shadow 0.18s var(--ease-apple),
+    border-color 0.18s var(--ease-apple),
+    transform 0.16s var(--ease-apple);
 }
 
 .sa-wrap .stat.is-clickable:hover {
-  border-color: #c9d7ee;
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-1px);
 }
 
 .sa-wrap .stat.is-selected {
-  border-color: #1d4ed8;
-  box-shadow: 0 0 0 2px #1d4ed8, var(--shadow);
+  border-color: var(--blue);
+  box-shadow: 0 0 0 2px var(--blue), var(--shadow);
 }
 
 .sa-wrap .stat.sa-kpi-ready .stat-value {
-  color: #b45309;
+  color: var(--amber);
 }
 
 .sa-wrap .stat.sa-kpi-awaiting .stat-value {
@@ -164,84 +173,84 @@
 }
 
 .sa-wrap .stat.sa-kpi-approved .stat-value {
-  color: #15803d;
+  color: var(--green);
 }
 
 .sa-wrap .stat.sa-kpi-nc .stat-value {
-  color: #475569;
+  color: var(--ink-2);
 }
 
-/* Ack vs final-status badges, and row emphasis in the approval sheet. */
 .sa-wrap .xls-badge.is-neutral {
-  background: #eef2f9;
-  color: #64748b;
+  background: var(--surface-subtle);
+  color: var(--muted);
 }
 
 .sa-wrap .xls-badge.is-ack {
-  background: #e8f7ee;
-  color: #15803d;
+  background: var(--green-soft);
+  color: var(--green);
 }
 
 .sa-wrap .xls-badge.is-pending-admin {
-  background: #fef3e2;
-  color: #b45309;
+  background: var(--amber-soft);
+  color: var(--amber);
 }
 
 .sa-wrap .xls-badge.is-approved {
-  background: #15803d;
+  background: var(--green);
   color: #ffffff;
 }
 
 .sa-wrap .xls-row.is-muted td {
-  color: #94a3b8;
+  color: var(--muted);
 }
 
 .sa-wrap .xls-row.is-muted .xls-route {
-  color: #64748b;
+  color: var(--ink-2);
 }
 
 .sa-wrap .xls-row.is-ready td {
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.96);
 }
 
 .sa-wrap .xls-row.is-ready .xls-route {
-  color: #0f172a;
-  font-weight: 800;
+  color: var(--ink);
+  font-weight: 700;
 }
 
 .sa-wrap .xls-row.is-ready .sa-review-link {
-  background: #1d4ed8;
-  border-color: #1d4ed8;
+  background: var(--btn-primary-bg);
+  border-color: rgba(0, 98, 196, 0.28);
   color: #ffffff;
-  font-weight: 800;
+  font-weight: 600;
+  box-shadow: var(--btn-primary-shadow);
 }
 
 .sa-wrap .xls-row.is-ready .sa-review-link:hover {
-  background: #1b45bf;
+  background: var(--btn-primary-hover);
 }
 
-/* Review is a link, so it needs the button shell explicitly. */
 .sa-wrap .xls-actions a.tap {
   display: inline-flex;
   align-items: center;
-  height: 28px;
-  padding: 0 12px;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: #334155;
+  height: 30px;
+  padding: 0 13px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
   text-decoration: none;
-  background: #ffffff;
-  border: 1px solid #d3ddeb;
-  border-radius: 6px;
-  box-shadow: 0 1px 1px rgba(15, 23, 42, 0.04);
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: background-color 0.16s var(--ease-apple);
 }
 
 .sa-wrap .xls-actions a.tap:hover {
-  background: #f1f5fd;
+  background: #ffffff;
 }
 
 .sa-wrap .xls-actions a.tap[aria-disabled='true'] {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
   pointer-events: none;
 }

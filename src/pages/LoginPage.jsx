@@ -138,9 +138,31 @@ export default function LoginPage({ onSignIn }) {
 
   return (
     <div className="page">
+      <div className="ambient-canvas" aria-hidden="true">
+        <div className="ambient-orb ambient-orb-1" />
+        <div className="ambient-orb ambient-orb-2" />
+        <div className="ambient-orb ambient-orb-3" />
+      </div>
+
       <main className="card">
-        <p className="brand-line">Daily Check</p>
-        <div className="divider" style={{ margin: '20px 0 0' }} />
+        <div className="brand-header">
+          <p className="brand-line">
+            <span className="brand-glyph" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M5.5 12.5 10 17l8.5-9.5"
+                  stroke="currentColor"
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+            <span>Daily Check</span>
+          </p>
+          <span className="brand-tagline">Start Smart · Campus Operations</span>
+        </div>
+        <div className="divider divider-top" />
 
         <h1 className="title">Campus Portal</h1>
         <p className="subtitle">Sign in with your institutional account</p>

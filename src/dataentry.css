@@ -1,18 +1,19 @@
-/* Coordinator data entry: workbook tabs above the same flat Excel sheets. */
+/* ==========================================================================
+   Coordinator Data Entry — Apple Minimalist Sheets + Liquid Glass Save Bar
+   ========================================================================== */
 
 .de-wrap {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
-/* Tabs sit on the top edge of the sheet card, not in their own pill box. */
 .de-sheet {
-  background: #ffffff;
-  border: 1px solid #dbe4f0;
-  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   overflow: hidden;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  box-shadow: var(--shadow);
 }
 
 .de-sheet .xls-card {
@@ -22,18 +23,18 @@
 }
 
 .de-sheet .xls-card + .xls-card {
-  border-top: 1px solid #e2e8f2;
+  border-top: 1px solid var(--line);
 }
 
 .de-tabs {
   display: flex;
-  gap: 22px;
+  gap: 6px;
   overflow-x: auto;
   -ms-overflow-style: none;
   scrollbar-width: none;
-  padding: 0 12px;
-  background: #ffffff;
-  border-bottom: 1px solid #e2e8f2;
+  padding: 8px 12px;
+  background: rgba(239, 246, 255, 0.72);
+  border-bottom: 1px solid var(--line);
 }
 
 .de-tabs::-webkit-scrollbar {
@@ -41,65 +42,67 @@
 }
 
 .de-tab {
-  margin-bottom: -1px;
-  padding: 10px 2px;
+  padding: 7px 14px;
   font-family: inherit;
   font-size: 12.5px;
-  font-weight: 700;
-  color: #64748b;
-  background: none;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
+  font-weight: 600;
+  color: var(--ink-2);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
   cursor: pointer;
   white-space: nowrap;
+  transition:
+    background-color 0.16s var(--ease-apple),
+    color 0.16s var(--ease-apple),
+    box-shadow 0.16s var(--ease-apple);
 }
 
-.de-tab:hover {
-  color: #1d4ed8;
+.de-tab:hover:not(.is-active) {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.6);
 }
 
 .de-tab.is-active {
-  color: #1d4ed8;
-  border-bottom-color: #1d4ed8;
-  background: none;
-  box-shadow: none;
+  color: var(--blue-ink);
+  background: #ffffff;
+  border-color: var(--line);
+  box-shadow: 0 2px 6px -2px rgba(15, 23, 42, 0.12);
 }
 
 .de-notice {
-  padding: 9px 12px;
+  padding: 10px 14px;
   font-size: 12.5px;
-  font-weight: 600;
-  color: #15803d;
-  background: #eefaf2;
-  border: 1px solid #c6ecd4;
-  border-radius: 8px;
+  font-weight: 500;
+  color: var(--green);
+  background: var(--green-soft);
+  border: 1px solid rgba(29, 131, 72, 0.18);
+  border-radius: 12px;
 }
 
-/* The daily deadline for the coordinator's sheets, above the workbook tabs. */
 .de-deadline {
   margin: 0;
-  padding: 9px 12px;
+  padding: 10px 14px;
   font-size: 12.5px;
-  font-weight: 600;
-  color: #1d4ed8;
-  background: #eef4ff;
-  border: 1px solid #cddffb;
-  border-radius: 8px;
+  font-weight: 500;
+  color: var(--blue-ink);
+  background: var(--blue-soft);
+  border: 1px solid rgba(0, 113, 227, 0.16);
+  border-radius: 12px;
 }
 
 .de-deadline.is-late {
-  color: #b42318;
-  background: #fef3f2;
-  border-color: #fbd5d1;
+  color: var(--red);
+  background: var(--red-soft);
+  border-color: rgba(215, 0, 21, 0.18);
 }
 
 .de-loading {
   margin: 0;
-  padding: 26px;
+  padding: 30px;
   text-align: center;
-  font-size: 12.5px;
-  color: #8a94a6;
+  font-size: 13px;
+  color: var(--muted);
 }
 
 .de-actions {
@@ -109,37 +112,46 @@
 }
 
 .de-btn {
-  padding: 5px 10px;
+  padding: 6px 12px;
   font-family: inherit;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: #334155;
-  background: #ffffff;
-  border: 1px solid #d3ddeb;
-  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
   cursor: pointer;
+  transition:
+    background-color 0.16s var(--ease-apple),
+    border-color 0.16s var(--ease-apple),
+    transform 0.12s var(--ease-apple);
 }
 
 .de-btn:hover:not(:disabled) {
-  background: #f1f5fd;
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.22);
+}
+
+.de-btn:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .de-btn.is-primary {
   color: #ffffff;
-  background: #1d4ed8;
-  border-color: #1d4ed8;
+  background: var(--btn-primary-bg);
+  border-color: rgba(0, 98, 196, 0.28);
+  box-shadow: var(--btn-primary-shadow);
 }
 
 .de-btn.is-primary:hover:not(:disabled) {
-  background: #1b45bf;
+  background: var(--btn-primary-hover);
 }
 
 .de-btn:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: default;
 }
 
-/* A button with a small icon before its label. */
 .de-btn.is-icon {
   display: inline-flex;
   align-items: center;
@@ -149,17 +161,20 @@
 .de-input {
   width: 100%;
   min-width: 120px;
-  height: 28px;
-  padding: 0 7px;
+  height: 30px;
+  padding: 0 8px;
   font-family: inherit;
-  font-size: 12px;
-  color: #0f172a;
+  font-size: 12.5px;
+  color: var(--ink);
   background: #ffffff;
-  border: 1px solid #dbe4f0;
-  border-radius: 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  transition:
+    background-color 0.14s var(--ease-apple),
+    border-color 0.14s var(--ease-apple),
+    box-shadow 0.14s var(--ease-apple);
 }
 
-/* Cell inputs read as text until the row is hovered or the field is focused. */
 .de-sheet .de-input {
   background: transparent;
   border-color: transparent;
@@ -167,53 +182,52 @@
 
 .de-sheet .de-input:hover {
   background: #ffffff;
-  border-color: #d5dfec;
+  border-color: var(--line-strong);
 }
 
 .de-sheet .xls-row:hover .de-input {
-  border-color: #d5dfec;
+  border-color: var(--line);
 }
 
 .de-sheet .de-input:focus {
   outline: none;
   background: #ffffff;
-  border-color: #4f7df0;
-  box-shadow: 0 0 0 2px rgba(79, 125, 240, 0.16);
+  border-color: var(--blue);
+  box-shadow: var(--focus-ring);
 }
 
-/* Status chips: colour carries the meaning, not a hard border. */
 .de-sheet .de-input.is-status {
   min-width: 118px;
-  padding: 0 4px 0 9px;
+  padding: 0 6px 0 10px;
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 600;
   border-color: transparent;
   border-radius: 999px;
 }
 
 .de-sheet .de-input.is-status.st-pending {
-  color: #b45309;
-  background: #fef3e2;
+  color: var(--amber);
+  background: var(--amber-soft);
 }
 
 .de-sheet .de-input.is-status.st-resolved {
-  color: #15803d;
-  background: #e8f7ee;
+  color: var(--green);
+  background: var(--green-soft);
 }
 
 .de-sheet .de-input.is-status.st-excused {
-  color: #475569;
-  background: #eef2f9;
+  color: var(--ink-2);
+  background: var(--surface-subtle);
 }
 
 .de-sheet .de-input.is-status.st-acknowledged {
-  color: #2563eb;
-  background: #e8f0fe;
+  color: var(--blue-ink);
+  background: var(--blue-soft);
 }
 
 .de-sheet .de-input.is-status.st-absent {
-  color: #b42318;
-  background: #fdeaea;
+  color: var(--red);
+  background: var(--red-soft);
 }
 
 .de-sheet .xls-row:hover .de-input.is-status {
@@ -223,7 +237,7 @@
 .de-input.is-roll {
   min-width: 100px;
   font-variant-numeric: tabular-nums;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .de-input.is-status {
@@ -247,22 +261,27 @@
 }
 
 .de-sec {
-  font-weight: 800;
-  color: #1d4ed8;
+  font-weight: 700;
+  color: var(--blue-ink);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
 .de-del {
-  padding: 0 4px;
+  padding: 2px 6px;
   font-size: 12px;
-  font-weight: 800;
-  color: #dc2626;
+  font-weight: 700;
+  color: var(--red);
   background: none;
   border: 0;
+  border-radius: 6px;
   cursor: pointer;
   opacity: 0;
-  transition: opacity 120ms ease;
+  transition: opacity 0.14s ease, background-color 0.14s ease;
+}
+
+.de-del:hover {
+  background: var(--red-soft);
 }
 
 .xls-row:hover .de-del,
@@ -276,7 +295,6 @@
   }
 }
 
-/* Keep the student name on one line so the reason and status sit beside it. */
 .de-sheet .xls-name {
   width: 1%;
   white-space: nowrap;
@@ -290,8 +308,8 @@
 .de-nc-page {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 14px;
+  gap: 14px;
+  padding: 16px;
 }
 
 .de-nc-page-head {
@@ -303,19 +321,20 @@
 .de-nc-page-head h2 {
   margin: 0;
   font-size: 16px;
-  font-weight: 800;
-  color: #0f172a;
+  font-weight: 700;
+  letter-spacing: -0.018em;
+  color: var(--ink);
 }
 
 .de-nc-page-head p {
   margin: 4px 0 0;
-  font-size: 12px;
-  color: #64748b;
+  font-size: 12.5px;
+  color: var(--muted);
 }
 
 .de-nc-page .xls-card {
-  border: 1px solid #e2e8f2;
-  border-radius: 8px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
 }
 
 .de-nc-roster-tools {
@@ -333,7 +352,7 @@
 .de-nc-page input[type='checkbox'] {
   width: 16px;
   height: 16px;
-  accent-color: #1d4ed8;
+  accent-color: var(--blue);
   cursor: pointer;
 }
 
@@ -345,13 +364,13 @@
 
   .de-nc .xls-card + .xls-card {
     border-top: 0;
-    border-left: 1px solid #e2e8f2;
+    border-left: 1px solid var(--line);
   }
 }
 
 @media (max-width: 560px) {
   .de-nc-page {
-    padding: 10px;
+    padding: 12px;
   }
 
   .de-nc-page-head {
@@ -363,64 +382,65 @@
   }
 }
 
-/* Sticky save bar: the status and primary action follow the scroll. */
+/* Floating Liquid Glass Sticky Save Bar (Functional Layer) */
 .de-savebar {
   position: sticky;
-  bottom: 12px;
+  bottom: 14px;
   z-index: 20;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 8px 12px;
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid #dbe4f0;
-  border-radius: 8px;
-  box-shadow: 0 12px 26px -20px rgba(15, 23, 42, 0.7);
-  backdrop-filter: blur(6px);
+  padding: 10px 16px;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  box-shadow: var(--glass-specular), var(--glass-shadow-elevated);
 }
 
 .de-savebar .de-btn.is-primary {
-  padding: 6px 14px;
+  padding: 8px 18px;
+  border-radius: 999px;
 }
 
 .de-save-status {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: #64748b;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
 }
 
 .de-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #22c55e;
+  background: #28cd41;
+  box-shadow: 0 0 0 3px var(--green-soft);
 }
 
 .de-save-status.is-dirty {
-  color: #b45309;
+  color: var(--amber);
 }
 
 .de-save-status.is-dirty .de-dot {
-  background: #f59e0b;
+  background: #ff9500;
+  box-shadow: 0 0 0 3px var(--amber-soft);
 }
 
-/* The free-text column absorbs the spare width so name and status stay close. */
 .de-sheet .xls-table th:nth-child(5),
 .de-sheet .xls-table td:nth-child(5) {
   width: 100%;
 }
 
-/* Focus wins over hover so the caret is always anchored to a visible field. */
 .de-sheet .xls-row .de-input:focus,
 .de-sheet .xls-row .de-input.is-status:focus {
-  border-color: #4f7df0;
+  border-color: var(--blue);
 }
 
-/* Text cells follow the RN input: same size, weight and vertical placement. */
 .de-sheet .xls-table td {
   vertical-align: middle;
 }
@@ -429,28 +449,27 @@
   width: 40px;
   text-align: left;
   font-size: 12px;
-  font-weight: 700;
-  color: #0f172a;
+  font-weight: 600;
+  color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
 .de-sheet .de-sec {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .de-sheet .xls-name {
-  font-size: 12px;
-  font-weight: 700;
-  color: #0f172a;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
 }
 
-/* The sheet's header band stays the same height with its text removed. */
 .de-sheet .xls-bar {
   min-height: 50px;
 }
 
-/* Popup when a saved row is also on yesterday's sheet. */
+/* Floating Liquid Glass Dialog / Sheet */
 .de-modal {
   position: fixed;
   inset: 0;
@@ -459,19 +478,25 @@
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(15, 23, 42, 0.5);
+  background: rgba(15, 23, 42, 0.28);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .de-dialog {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  width: min(460px, 100%);
+  gap: 12px;
+  width: min(470px, 100%);
   max-height: calc(100vh - 32px);
   overflow-y: auto;
-  padding: 16px;
-  background: #ffffff;
-  border-radius: 12px;
+  padding: 20px 22px;
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur-heavy);
+  -webkit-backdrop-filter: var(--glass-blur-heavy);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  box-shadow: var(--glass-specular), var(--glass-shadow-elevated);
 }
 
 .de-dialog-head {
@@ -483,37 +508,45 @@
 
 .de-dialog-head h3 {
   margin: 0;
-  font-size: 15px;
-  font-weight: 800;
-  color: #0f172a;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.018em;
+  color: var(--ink);
 }
 
 .de-dialog-close {
-  padding: 0 2px;
+  padding: 4px 10px;
   font-family: inherit;
-  font-size: 13px;
-  font-weight: 800;
-  color: #64748b;
-  background: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  background: var(--surface-well);
   border: 0;
+  border-radius: 999px;
   cursor: pointer;
+}
+
+.de-dialog-close:hover {
+  color: var(--ink);
+  background: rgba(118, 118, 128, 0.18);
 }
 
 .de-dialog-sub {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.5;
-  color: #475467;
+  color: var(--ink-2);
 }
 
 .de-dialog-sub.is-alert {
-  color: #b91c1c;
-  font-weight: 700;
+  color: var(--red);
+  font-weight: 600;
 }
 
 .de-dialog-actions {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 8px;
   flex-wrap: wrap;
 }
@@ -531,24 +564,23 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 8px 10px;
-  background: #f7f9fc;
-  border: 1px solid #e6ecf6;
-  border-radius: 8px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--line);
+  border-radius: 12px;
 }
 
 .de-repeat-list strong {
-  font-size: 12.5px;
-  font-weight: 800;
-  color: #0f172a;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .de-repeat-meta {
   font-size: 11.5px;
-  color: #64748b;
+  color: var(--muted);
 }
 
-/* A student who is not on today's sheet yet is ticked to be added. */
 .de-repeat-pick {
   display: flex;
   align-items: center;
@@ -559,16 +591,9 @@
 .de-repeat-pick input {
   width: 15px;
   height: 15px;
-  accent-color: #2563eb;
+  accent-color: var(--blue);
 }
 
-.de-dialog-actions {
-  display: flex;
-  justify-content: flex-end;
-}
-
-/* Scanning a student ID card: the camera, what it read, and the profile
-   with the actions the coordinator takes on the spot. */
 .de-dialog.de-scan {
   width: min(620px, 100%);
 }
@@ -577,8 +602,8 @@
   position: relative;
   overflow: hidden;
   min-height: 180px;
-  background: #0f172a;
-  border-radius: 10px;
+  background: #1d1d1f;
+  border-radius: 16px;
 }
 
 .de-scan-video {
@@ -598,9 +623,11 @@
   padding: 16px;
   text-align: center;
   font-size: 12.5px;
-  font-weight: 600;
-  color: #e2e8f2;
-  background: rgba(15, 23, 42, 0.72);
+  font-weight: 500;
+  color: #f5f5f7;
+  background: rgba(29, 29, 31, 0.72);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
 }
 
 .de-scan-fields {
@@ -614,20 +641,20 @@
   flex-direction: column;
   gap: 4px;
   font-size: 11px;
-  font-weight: 800;
-  color: #64748b;
+  font-weight: 600;
+  color: var(--muted);
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
 }
 
 .de-scan-profile {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px;
-  background: #f7f9fc;
-  border: 1px solid #e6ecf6;
-  border-radius: 10px;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.74);
+  border: 1px solid var(--line);
+  border-radius: 14px;
 }
 
 .de-scan-avatar {
@@ -638,46 +665,47 @@
   width: 42px;
   height: 42px;
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 700;
   color: #ffffff;
-  background: #1d4ed8;
+  background: var(--btn-primary-bg);
   border-radius: 50%;
 }
 
 .de-scan-profile h4 {
   margin: 0;
   font-size: 15px;
-  font-weight: 800;
-  color: #0f172a;
+  font-weight: 700;
+  color: var(--ink);
 }
 
 .de-scan-profile p {
   margin: 3px 0 0;
   font-size: 12px;
-  font-weight: 600;
-  color: #64748b;
+  font-weight: 500;
+  color: var(--muted);
 }
 
 .de-scan-restrictions {
-  color: #b45309;
+  color: var(--amber);
 }
 
 .de-scan-action {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 10px 12px;
-  border: 1px solid #e2e8f2;
-  border-radius: 10px;
+  gap: 7px;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.64);
+  border: 1px solid var(--line);
+  border-radius: 14px;
 }
 
 .de-scan-action h5 {
   margin: 0;
-  font-size: 11.5px;
-  font-weight: 800;
-  color: #475467;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
 }
 
 .de-scan-row {
@@ -697,8 +725,8 @@
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  font-weight: 600;
-  color: #334155;
+  font-weight: 500;
+  color: var(--ink-2);
   white-space: nowrap;
 }
 
@@ -712,12 +740,12 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 4px 9px;
+  padding: 5px 10px;
   font-size: 11.5px;
-  font-weight: 700;
-  color: #334155;
+  font-weight: 600;
+  color: var(--ink-2);
   background: #ffffff;
-  border: 1px solid #d3ddeb;
+  border: 1px solid var(--line-strong);
   border-radius: 999px;
   cursor: pointer;
 }
@@ -725,13 +753,13 @@
 .de-scan-chip input {
   width: 13px;
   height: 13px;
-  accent-color: #1d4ed8;
+  accent-color: var(--blue);
 }
 
 .de-scan-chip.is-on {
-  color: #1d4ed8;
-  background: #eef4ff;
-  border-color: #bfd3fb;
+  color: var(--blue-ink);
+  background: var(--blue-soft);
+  border-color: rgba(0, 113, 227, 0.24);
 }
 
 @media (max-width: 560px) {
