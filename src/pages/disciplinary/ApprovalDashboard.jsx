@@ -2,7 +2,10 @@ import { useState } from 'react'
 import { api } from '../../lib/api.js'
 import { ExcelSheet } from '../../components/ExcelSheet.jsx'
 
-const isNcReason = (reason = '') => /(?:\bncs?\b|non[-\s]?compliance)/i.test(reason)
+const isNcReason = (reason = '') => {
+  const withoutNegatedNc = String(reason || '').replace(/\bnon[-\s]?ncs?\b/gi, '')
+  return /(?:\bncs?\b|non[-\s]?compliance)/i.test(withoutNegatedNc)
+}
 
 export default function ApprovalDashboard({ data, date, busy, run }) {
   const rows = (data?.rows || []).filter((row) => row.status === 'attended')
