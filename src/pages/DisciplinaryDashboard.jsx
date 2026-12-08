@@ -3,10 +3,12 @@ import { api } from '../lib/api.js'
 import { pageFor, routeHref } from '../lib/router.js'
 import Shell from '../components/Shell.jsx'
 import ExtraClass from './disciplinary/ExtraClass.jsx'
+import ApprovalDashboard from './disciplinary/ApprovalDashboard.jsx'
 import '../discipline.css'
 
 const DISCIPLINARY_NAV = [
   { id: 'extra-class', label: 'Extra class', href: routeHref('disciplinary/extra-class') },
+  { id: 'approval', label: 'Approval Dashboard', href: routeHref('disciplinary/approval') },
 ]
 
 const PAGE_META = {
@@ -14,6 +16,11 @@ const PAGE_META = {
     title: 'Extra class',
     subtitle:
       'Students whose exit restriction the class teacher acknowledged, serving the extra class from 3:30 pm to 5:30 pm',
+  },
+  approval: {
+    title: 'Approval Dashboard',
+    subtitle:
+      'Students marked Turned up · set a status, submit a unique ID, and reduce NC counts when needed',
   },
 }
 
@@ -93,7 +100,7 @@ export default function DisciplinaryDashboard({ session, route, onSignOut }) {
                 type="date"
                 value={date}
                 max={todayIso()}
-                aria-label="Extra class date"
+                aria-label={`${meta.title} date`}
                 onChange={(event) => setDate(event.target.value || todayIso())}
               />
               <button
@@ -118,8 +125,12 @@ export default function DisciplinaryDashboard({ session, route, onSignOut }) {
         {loading ? (
           <div className="page-loader" role="status">
             <span className="page-loader-spinner" aria-hidden="true" />
-            <span>Loading the extra class list…</span>
+            <span>
+              {page === 'approval' ? 'Loading the approval list…' : 'Loading the extra class list…'}
+            </span>
           </div>
+        ) : page === 'approval' ? (
+          <ApprovalDashboard data={data} date={date} busy={busy} run={run} />
         ) : (
           <ExtraClass data={data} date={date} busy={busy} run={run} />
         )}

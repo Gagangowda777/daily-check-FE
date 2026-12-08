@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { MAX_PHOTO_EDGE } from '../lib/photo.js'
+import { MAX_PHOTO_EDGE, pictureFromFile } from '../lib/photo.js'
 import '../pages/admin/admintracking.css'
 
 // The class leader can take the proof photo on the spot, not only pick a file.
 // Shared by the announcement sheet and the broadcast archive.
 export default function CameraShot({ onClose, onShot, title = 'Take a class photo' }) {
   const videoRef = useRef(null)
+  const fileRef = useRef(null)
   const streamRef = useRef(null)
   const [ready, setReady] = useState(false)
   const [blocked, setBlocked] = useState(false)
@@ -69,6 +70,22 @@ export default function CameraShot({ onClose, onShot, title = 'Take a class phot
     onShot(canvas.toDataURL('image/jpeg', 0.82))
   }
 
+  const chooseFile = async (event) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    if (!/^image\/(jpeg|png|webp|gif)$/i.test(file.type)) {
+      setError('Use a JPG, PNG, WEBP or GIF image.')
+      return
+    }
+
+    try {
+      onShot(await pictureFromFile(file))
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
   return (
     <div className="ann-modal" role="presentation" onClick={onClose}>
       <div
@@ -102,6 +119,24 @@ export default function CameraShot({ onClose, onShot, title = 'Take a class phot
           <button type="button" className="ghost-button" onClick={onClose}>
             Cancel
           </button>
+          {blocked ? (
+            <>
+              <button
+                type="button"
+                className="ghost-button"
+                onClick={() => fileRef.current?.click()}
+              >
+                Choose photo
+              </button>
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                hidden
+                onChange={chooseFile}
+              />
+            </>
+          ) : null}
           <button type="button" className="ann-open" onClick={capture} disabled={!ready}>
             Capture photo
           </button>

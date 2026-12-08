@@ -175,9 +175,25 @@ const listStamp = (message) => {
     : dayHeading(dayKeyOf(message))
 }
 
-export default function ChatInbox({ role, date, version = 0, onSent }) {
+export default function ChatInbox({
+  role,
+  date,
+  version = 0,
+  onSent,
+  leaderEmail = '',
+  leaderMessageType = '',
+  readOnlyInbox = false,
+  hideTrackedLeaderMessages = false,
+}) {
   const myRole = INBOX_ROLE[role] || 'ADMIN'
   const targets = TARGETS[role] || ['ADMIN', 'ALL']
+  const messageOnly = Boolean(readOnlyInbox || leaderMessageType)
+  const paneTitle =
+    leaderMessageType === 'update'
+      ? 'Updates'
+      : leaderMessageType === 'authorized-exit'
+        ? 'Authorized exits'
+        : 'Chats'
 
   const [state, setState] = useState({ key: '', messages: [] })
   const [refresh, setRefresh] = useState(0)
@@ -187,6 +203,7 @@ export default function ChatInbox({ role, date, version = 0, onSent }) {
   const editorRef = useRef(null)
   const bodyRef = useRef(null)
   const [busy, setBusy] = useState(false)
+  const [acknowledging, setAcknowledging] = useState('')
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [picker, setPicker] = useState(false)
@@ -258,9 +275,8 @@ export default function ChatInbox({ role, date, version = 0, onSent }) {
 
   useEffect(() => {
     let alive = true
-    api
-      .inboxMessages({})
-      .then((payload) => {
+    const load = () =>
+      api.inboxMessages({}).then((payload) => {
         if (!alive) return
         setState({ key, messages: payload.messages || [] })
         setError('')
@@ -268,10 +284,13 @@ export default function ChatInbox({ role, date, version = 0, onSent }) {
       .catch((err) => {
         if (alive) setError(err.message)
       })
+    load()
+    const timer = leaderMessageType ? window.setInterval(load, 10000) : null
     return () => {
       alive = false
+      if (timer) window.clearInterval(timer)
     }
-  }, [key])
+  }, [key, leaderMessageType])
 
   const loading = state.key !== key
 
@@ -286,7 +305,23 @@ export default function ChatInbox({ role, date, version = 0, onSent }) {
       return peer
     }
 
-    const list = loading ? [] : state.messages
+    const list = loading
+      ? []
+      : state.messages.filter((message) => {
+          if (leaderMessageType) {
+            return (
+              message.kind === 'leader' &&
+              message.type === leaderMessageType &&
+              (leaderMessageType !== 'update' || message.fromRole !== 'teacher')
+            )
+          }
+          if (message.kind !== 'leader') return true
+          if (!hideTrackedLeaderMessages) return true
+          return (
+            !['announcement', 'broadcast', 'authorized-exit'].includes(message.type) &&
+            (message.type !== 'update' || message.fromRole === 'teacher')
+          )
+        })
 
     // A group send stores one copy per dashboard and the sender's inbox holds
     // all of them. Keep a single bubble, preferring the sender's own copy.
@@ -315,6 +350,7 @@ export default function ChatInbox({ role, date, version = 0, onSent }) {
       if (
         !message.mine &&
         message.fromContext &&
+        !(role === 'admin' && peer === 'LEADER') &&
         peer !== 'ALL' &&
         peer !== 'ADMIN' &&
         peer !== 'SUPERADMIN' &&
@@ -331,7 +367,7 @@ export default function ChatInbox({ role, date, version = 0, onSent }) {
       thread.last = thread.items[thread.items.length - 1]
     }
     return [...map.values()].sort((a, b) => String(b.lastAt).localeCompare(String(a.lastAt)))
-  }, [state.messages, loading, myRole])
+  }, [state.messages, loading, myRole, role, leaderMessageType, hideTrackedLeaderMessages])
 
   const openThread = threads.find((thread) => thread.key === openKey)
   const pickerThread =
@@ -384,6 +420,34 @@ export default function ChatInbox({ role, date, version = 0, onSent }) {
       // The dashboard's unread badge counts the same rows, so it is told to
       // reload once a conversation has been read.
       onSent?.()
+    }
+  }
+
+  const acknowledgeAuthorizedExit = async (message) => {
+    setAcknowledging(message.id)
+    setError('')
+    try {
+      const result = await api.acknowledgeLeaderMessage(message.id)
+      setState((prev) => ({
+        ...prev,
+        messages: prev.messages.map((item) =>
+          item.id === message.id
+            ? {
+                ...item,
+                acknowledgedAt: result.acknowledgedAt,
+                acknowledgedBy: result.acknowledgedBy,
+                acknowledgedByEmail: result.actionTakenByEmail || result.acknowledgedByEmail,
+                readAt: result.acknowledgedAt || item.readAt,
+                actionTakenByEmail: result.actionTakenByEmail,
+              }
+            : item
+        ),
+      }))
+    } catch (err) {
+      setError(err.message)
+      setRefresh((value) => value + 1)
+    } finally {
+      setAcknowledging('')
     }
   }
 
@@ -860,26 +924,34 @@ export default function ChatInbox({ role, date, version = 0, onSent }) {
       <aside className={`wa-list${active ? ' has-active' : ''}`}>
         <div className="wa-list-head">
           <div>
-            <h2>Chats</h2>
+            <h2>{paneTitle}</h2>
             <span className="wa-list-sub">
-              {loading ? 'Loading…' : unreadTotal ? `${unreadTotal} unread` : 'You are all caught up'}
+              {loading
+                ? 'Loading…'
+                : unreadTotal
+                  ? `${unreadTotal} unread`
+                  : messageOnly
+                    ? 'Read-only class inbox'
+                    : 'You are all caught up'}
             </span>
           </div>
-          <button
-            type="button"
-            className="wa-new"
-            aria-label="Start a new chat"
-            onClick={() => {
-              setPicker((value) => !value)
-              setError('')
-              setNotice('')
-            }}
-          >
-            +
-          </button>
+          {messageOnly ? null : (
+            <button
+              type="button"
+              className="wa-new"
+              aria-label="Start a new chat"
+              onClick={() => {
+                setPicker((value) => !value)
+                setError('')
+                setNotice('')
+              }}
+            >
+              +
+            </button>
+          )}
         </div>
 
-        {picker ? (
+        {picker && !messageOnly ? (
           <div className="wa-picker">
             <span className="wa-picker-label">Message someone</span>
             <div className="wa-picker-list">
@@ -895,7 +967,11 @@ export default function ChatInbox({ role, date, version = 0, onSent }) {
         {loading ? (
           <p className="wa-empty">Loading chats…</p>
         ) : threads.length === 0 ? (
-          <p className="wa-empty">No conversations yet. Tap + to start one.</p>
+          <p className="wa-empty">
+            {messageOnly
+              ? `No ${paneTitle.toLowerCase()} yet.`
+              : 'No conversations yet. Tap + to start one.'}
+          </p>
         ) : (
           <ul className="wa-threads">
             {threads.map((thread) => (
@@ -959,7 +1035,9 @@ export default function ChatInbox({ role, date, version = 0, onSent }) {
               <div className="wa-chat-title">
                 <strong>{active.label}</strong>
                 <span>
-                  {active.key === 'ALL'
+                {leaderMessageType
+                  ? `${paneTitle} · read-only for this class`
+                  : active.key === 'ALL'
                     ? 'Group chat · every dashboard sees these messages'
                     : 'Direct conversation · visible to this dashboard only'}
                 </span>
@@ -969,7 +1047,8 @@ export default function ChatInbox({ role, date, version = 0, onSent }) {
             <div className="wa-body" ref={bodyRef}>
               {active.items.length === 0 ? (
                 <p className="wa-chat-empty">
-                  No messages here yet.{targets.includes(active.key) ? ' Say hello below.' : ''}
+                  No messages here yet.
+                  {!messageOnly && targets.includes(active.key) ? ' Say hello below.' : ''}
                 </p>
               ) : (
                 dayGroups.map((group) => (
@@ -1091,8 +1170,47 @@ export default function ChatInbox({ role, date, version = 0, onSent }) {
                         UPLOAD_COPY[message.type] ? (
                           <ClassProof
                             message={message}
+                            actorEmail={leaderEmail}
                             onUploaded={() => setRefresh((value) => value + 1)}
                           />
+                        ) : null}
+                        {role === 'leader' &&
+                        message.kind === 'leader' &&
+                        message.type === 'authorized-exit' ? (
+                          <div className="wa-exit-ack">
+                            {message.students?.length ? (
+                              <ul>
+                                {message.students.map((student) => (
+                                  <li key={student.rollNo}>
+                                    {student.name} · {student.rollNo}
+                                  </li>
+                                ))}
+                              </ul>
+                            ) : null}
+                            {message.acknowledgedAt ? (
+                              <span className="wa-exit-ack-status">
+                                Acknowledged{message.acknowledgedBy ? ` by ${message.acknowledgedBy}` : ''}
+                                {message.acknowledgedByEmail
+                                  ? ` (${message.acknowledgedByEmail})`
+                                  : ''}
+                                {` · ${message.acknowledgedAt} IST`}
+                              </span>
+                            ) : message.actionTakenByEmail &&
+                              message.actionTakenByEmail.toLowerCase() !== leaderEmail.toLowerCase() ? (
+                              <span className="wa-exit-ack-status">
+                                Action completed by {message.actionTakenByEmail}.
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                className="wa-exit-ack-button"
+                                disabled={acknowledging === message.id}
+                                onClick={() => acknowledgeAuthorizedExit(message)}
+                              >
+                                {acknowledging === message.id ? 'Saving…' : 'Acknowledged'}
+                              </button>
+                            )}
+                          </div>
                         ) : null}
                       </article>
                     ))}
@@ -1101,7 +1219,7 @@ export default function ChatInbox({ role, date, version = 0, onSent }) {
               )}
             </div>
 
-            {targets.includes(active.key) ? (
+            {targets.includes(active.key) && !messageOnly ? (
               <form className="wa-compose" onSubmit={send}>
                 {recording || voice ? (
                   <div className={`wa-voice-bar${recording ? ' is-recording' : ''}`}>
@@ -1547,10 +1665,14 @@ const UPLOAD_COPY = {
 // The class leader's proof of receipt: once the message has been viewed, upload
 // a class picture. The file is stored by the API and the bubble keeps showing
 // whether the upload is still pending.
-function ClassProof({ message, onUploaded }) {
+function ClassProof({ message, actorEmail, onUploaded }) {
   const inputRef = useRef(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const lockedByOther =
+    message.uploadByEmail &&
+    actorEmail &&
+    message.uploadByEmail.toLowerCase() !== actorEmail.toLowerCase()
 
   const choose = async (event) => {
     const file = event.target.files?.[0]
@@ -1581,6 +1703,7 @@ function ClassProof({ message, onUploaded }) {
       onUploaded?.()
     } catch (err) {
       setError(err.message)
+      onUploaded?.()
     } finally {
       setBusy(false)
     }
@@ -1598,6 +1721,8 @@ function ClassProof({ message, onUploaded }) {
         <>
           <span className="wa-class-pic-status is-done">
             {copy.done}
+            {message.uploadBy ? ` · by ${message.uploadBy}` : ''}
+            {message.uploadByEmail ? ` (${message.uploadByEmail})` : ''}
             {message.uploadAt ? ` · ${message.uploadAt} IST` : ''}
           </span>
           <a
@@ -1609,6 +1734,10 @@ function ClassProof({ message, onUploaded }) {
             Open picture
           </a>
         </>
+      ) : lockedByOther ? (
+        <span className="wa-class-pic-status">
+          Upload in progress by {message.uploadByEmail}.
+        </span>
       ) : (
         <>
           <span className="wa-class-pic-status">{copy.pending}</span>

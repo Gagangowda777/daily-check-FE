@@ -26,6 +26,53 @@
   border-top: 1px solid var(--line);
 }
 
+/* The tabs and the 1PU / 2PU filter share the card's top edge. */
+.de-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 12px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f2;
+}
+
+.de-head .de-tabs {
+  flex: 1;
+  min-width: 0;
+  border-bottom: 0;
+}
+
+.de-year {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 2px;
+  background: #eef2f9;
+  border-radius: 6px;
+}
+
+.de-year-btn {
+  padding: 4px 9px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  color: #64748b;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.de-year-btn:hover {
+  color: #1d4ed8;
+}
+
+.de-year-btn.is-active {
+  color: #1d4ed8;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
 .de-tabs {
   display: flex;
   gap: 6px;
@@ -238,6 +285,97 @@
   min-width: 100px;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
+}
+
+/* A new row picks its class first, then its roll number from that class. */
+.de-pick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+
+.de-pick:disabled {
+  color: #94a3b8;
+  cursor: default;
+}
+
+.de-pick .is-placeholder {
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.de-pick-caret {
+  flex: none;
+  font-size: 9px;
+  color: #94a3b8;
+}
+
+.de-input.is-sec {
+  min-width: 120px;
+  color: #1d4ed8;
+  font-weight: 800;
+}
+
+.de-input.is-roll {
+  min-width: 200px;
+  font-weight: 700;
+}
+
+/* The list opens below the field, wider than it, so a name is readable before
+   it is picked; the picked value in the field keeps the cell's own colour. */
+.de-picker {
+  position: fixed;
+  z-index: 80;
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #ffffff;
+  border: 1px solid #d5dfec;
+  border-radius: 8px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+}
+
+.de-picker-label {
+  margin: 4px 6px 2px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #94a3b8;
+}
+
+.de-picker-item {
+  display: block;
+  width: 100%;
+  padding: 6px 8px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: #0f172a;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.de-picker-item:hover {
+  background: #eef4ff;
+}
+
+.de-picker-item.is-selected {
+  font-weight: 800;
+  background: #eef4ff;
+}
+
+.de-picker-empty {
+  margin: 0;
+  padding: 8px;
+  font-size: 11.5px;
+  color: #94a3b8;
 }
 
 .de-input.is-status {

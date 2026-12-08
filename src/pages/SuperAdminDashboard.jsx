@@ -56,7 +56,7 @@ const PAGE_META = {
   announcement: { title: 'Announcement', subtitle: 'Announcements for the school' },
   inbox: {
     title: 'Inbox',
-    subtitle: 'Chats, archived broadcast snapshots and announcements',
+    subtitle: 'Chats, announcements, broadcasts, updates, and authorized exits',
   },
 }
 
@@ -188,7 +188,13 @@ export default function SuperAdminDashboard({ session, route, onSignOut }) {
         ) : page === 'extra-report' ? (
           <ExtraClassReport />
         ) : page === 'inbox' ? (
-          <InboxHub readTracking canPostAnnouncement canPostBroadcast>
+          <InboxHub
+            readTracking
+            canPostAnnouncement
+            canPostBroadcast
+            showAdminMessages
+            messageTabsLast
+          >
             <ChatInbox role="superadmin" />
           </InboxHub>
         ) : page === 'announcement' ? (

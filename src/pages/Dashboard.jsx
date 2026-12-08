@@ -115,7 +115,6 @@ export default function Dashboard({ session, route, onSignOut }) {
   }
 
   const gradeGroups = ['PU1', 'PU2'].filter((gradeId) => sectionsFor(gradeId).length > 0)
-
   const scopeLabel =
     grade === 'ALL'
       ? 'All grades · All sections'
@@ -123,7 +122,7 @@ export default function Dashboard({ session, route, onSignOut }) {
 
   const subtitle =
     page === 'inbox' ? (
-      'Chats, archived broadcast snapshots and announcements'
+      'Chats, announcements, broadcasts, updates, and authorized exits'
     ) : page === 'extra-report' ? (
       'Students whose exit restriction the class teacher acknowledged, and how often they served the extra class'
     ) : page === 'data-entry' ? (
@@ -218,7 +217,13 @@ export default function Dashboard({ session, route, onSignOut }) {
       {error ? <div className="banner">{error}</div> : null}
 
       {page === 'inbox' ? (
-        <InboxHub readTracking canPostAnnouncement canPostBroadcast>
+        <InboxHub
+          readTracking
+          canPostAnnouncement
+          canPostBroadcast
+          showAdminMessages
+          messageTabsLast
+        >
           <ChatInbox role="admin" />
         </InboxHub>
       ) : page === 'extra-report' ? (

@@ -74,7 +74,7 @@ export default function TeacherOverview({ data, grade, section, date, busy, run 
     },
     {
       key: 'admin-data',
-      label: 'Admin data',
+      label: 'ER for the day',
       href: routeHref('teacher/admin-data'),
       value: `${adminRows.length} rows`,
       detail: !adminRows.length

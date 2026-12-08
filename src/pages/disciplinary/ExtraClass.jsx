@@ -46,7 +46,7 @@ export default function ExtraClass({ data, date, busy, run }) {
       <ExcelSheet
         title="Extra class turnout"
         meta={`${rows.length} student${rows.length === 1 ? '' : 's'} · ${WINDOW_LABEL}`}
-        note="Students whose exit restriction the class teacher acknowledged. Record whether each one turned up for the extra class."
+        note="Students whose exit restriction the class teacher acknowledged. Record whether each one turned up for the extra class; students marked Turned up appear in the Approval Dashboard."
         columns={[
           'Sl. no.',
           'Class',

@@ -28,7 +28,7 @@ const PAGE_META = {
   overview: { title: 'Class overview', subtitle: 'Your section at a glance' },
   inbox: {
     title: 'Inbox',
-    subtitle: 'Chats, archived broadcast snapshots and announcements',
+    subtitle: 'Chats, announcements, broadcasts, updates, and authorized exits for your section',
   },
   register: { title: 'Class register', subtitle: 'Today’s attendance for your section' },
   exit: { title: 'Exit restrictions', subtitle: 'Who cannot leave, and where each one stands' },
@@ -159,10 +159,15 @@ export default function LeaderDashboard({ session, route, onSignOut }) {
         {page === 'inbox' ? (
           <InboxHub
             readTracking
-            announcementUploader={{ grade, section }}
-            broadcastUploader={{ grade, section }}
+            leaderInbox
+            leaderEmail={session.email}
+            announcementUploader={{ grade, section, email: session.email }}
+            broadcastUploader={{ grade, section, email: session.email }}
           >
-            <LeaderInbox grade={grade} section={section} onChanged={refresh} />
+            <LeaderInbox
+              email={session.email}
+              onChanged={refresh}
+            />
           </InboxHub>
         ) : page === 'register' ? (
           <LeaderRegister grade={grade} section={section} date={date} version={version} />

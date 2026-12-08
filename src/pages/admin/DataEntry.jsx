@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { api } from '../../lib/api.js'
 import { ExcelSheet } from '../../components/ExcelSheet.jsx'
 import ExcelBulkUpload from '../../components/ExcelBulkUpload.jsx'
 import StudentIdScan from '../../components/StudentIdScan.jsx'
+import SectionMultiFilter from '../../components/SectionMultiFilter.jsx'
 import '../../components/excel.css'
 import '../../dataentry.css'
 
@@ -45,6 +47,25 @@ const PU2_SECTIONS = [
 ]
 
 const classLabelOf = (grade, section) => `${grade === 'PU1' ? '11' : '12'}${section}`
+// A manual row asks for the class first; its roll number is then picked from
+// that class's roster instead of being typed.
+const classKeyOf = (row) => {
+  if (row.grade && row.section) return `${row.grade}:${row.section}`
+  const match = String(row.classLabel || '').trim().toUpperCase().match(/^(11|12)([A-Z]{1,2})$/)
+  return match ? `${match[1] === '11' ? 'PU1' : 'PU2'}:${match[2]}` : ''
+}
+const yearOfRow = (row) => classKeyOf(row).split(':')[0]
+const CLASS_GROUPS = [
+  { grade: 'PU1', sections: PU1_SECTIONS },
+  { grade: 'PU2', sections: PU2_SECTIONS },
+]
+const SECTION_FILTER_OPTIONS = CLASS_GROUPS.flatMap((group) =>
+  group.sections.map((section) => ({
+    key: `${group.grade}:${section}`,
+    grade: group.grade,
+    label: classLabelOf(group.grade, section),
+  }))
+)
 const prettyDate = (iso) => String(iso || '').split('-').reverse().join('/')
 const parseRollNos = (value) =>
   [...new Set(
@@ -102,8 +123,140 @@ function ScanIcon() {
   )
 }
 
-const emptyExit = () => ({ key: `new-${Date.now()}-${Math.random()}`, rollNo: '', name: '', classLabel: '', reason: '', status: 'pending', saved: false })
-const emptyEntry = () => ({ key: `new-${Date.now()}-${Math.random()}`, rollNo: '', name: '', classLabel: '', subjects: '', saved: false })
+// A cell picker for the sheet. The list is drawn in a portal, so it always
+// opens below the field and is never clipped by the table's scroll box; the
+// picked value keeps the cell's own colour while the list reads in black.
+function SheetSelect({
+  value,
+  placeholder,
+  groups,
+  disabled = false,
+  onChange,
+  onOpen,
+  className = '',
+  wide = false,
+}) {
+  const [open, setOpen] = useState(false)
+  const [menu, setMenu] = useState(null)
+  const buttonRef = useRef(null)
+
+  const selected = groups
+    .flatMap((group) => group.items)
+    .find((item) => item.value === value)
+
+  const openMenu = () => {
+    if (disabled) return
+    const rect = buttonRef.current?.getBoundingClientRect()
+    if (!rect) return
+    const width = Math.max(rect.width, wide ? 300 : 210)
+    const left = Math.min(rect.left, window.innerWidth - width - 8)
+    const below = window.innerHeight - rect.bottom - 16
+    setMenu({
+      top: rect.bottom + 4,
+      left: Math.max(8, left),
+      width,
+      maxHeight: Math.max(140, Math.min(320, below)),
+    })
+    setOpen(true)
+    if (onOpen) onOpen()
+  }
+
+  useEffect(() => {
+    if (!open) return undefined
+    const close = () => setOpen(false)
+    const onKey = (event) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    const onDown = (event) => {
+      if (buttonRef.current?.contains(event.target)) return
+      if (event.target.closest?.('.de-picker')) return
+      setOpen(false)
+    }
+    // Scrolling inside the list is the list being read, not the page moving;
+    // only a scroll outside it has to close the menu.
+    const onScroll = (event) => {
+      const target = event.target
+      if (target instanceof Element && target.closest?.('.de-picker')) return
+      setOpen(false)
+    }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    window.addEventListener('resize', close)
+    window.addEventListener('scroll', onScroll, true)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+      window.removeEventListener('resize', close)
+      window.removeEventListener('scroll', onScroll, true)
+    }
+  }, [open])
+
+  return (
+    <>
+      <button
+        ref={buttonRef}
+        type="button"
+        disabled={disabled}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        className={`de-input de-pick ${className}`.trim()}
+        onClick={() => (open ? setOpen(false) : openMenu())}
+      >
+        <span className={selected ? '' : 'is-placeholder'}>
+          {selected ? selected.label : placeholder}
+        </span>
+        <span className="de-pick-caret" aria-hidden="true">
+          ▾
+        </span>
+      </button>
+      {open && menu
+        ? createPortal(
+            <div
+              className="de-picker"
+              role="listbox"
+              style={{
+                top: menu.top,
+                left: menu.left,
+                width: menu.width,
+                maxHeight: menu.maxHeight,
+              }}
+            >
+              {groups.some((group) => group.items.length) ? (
+                groups.map((group) =>
+                  group.items.length ? (
+                    <div key={group.label || 'all'}>
+                      {group.label ? <p className="de-picker-label">{group.label}</p> : null}
+                      {group.items.map((item) => (
+                        <button
+                          key={item.value}
+                          type="button"
+                          role="option"
+                          aria-selected={item.value === value}
+                          className={`de-picker-item${item.value === value ? ' is-selected' : ''}`}
+                          onClick={() => {
+                            setOpen(false)
+                            onChange(item.value)
+                          }}
+                        >
+                          {item.label}
+                        </button>
+                      ))}
+                    </div>
+                  ) : null
+                )
+              ) : (
+                <p className="de-picker-empty">No options</p>
+              )}
+            </div>,
+            document.body
+          )
+        : null}
+    </>
+  )
+}
+
+const emptyExit = () => ({ key: `new-${Date.now()}-${Math.random()}`, rollNo: '', name: '', grade: '', section: '', classLabel: '', reason: '', status: 'pending', saved: false, manual: true })
+const emptyEntry = () => ({ key: `new-${Date.now()}-${Math.random()}`, rollNo: '', name: '', grade: '', section: '', classLabel: '', subjects: '', saved: false, manual: true })
 
 // Rows saved from this screen sit at the bottom of the sheet, matching the
 // order of a workbook where new entries are added under the last line.
@@ -115,6 +268,9 @@ const savedRowsLast = (rows, rolls = []) => {
 
 export default function DataEntry({ date }) {
   const [tab, setTab] = useState('exit')
+  // The 1PU / 2PU filter on the card's top edge: one year's sections at a time.
+  const [year, setYear] = useState('ALL')
+  const [selectedExitSections, setSelectedExitSections] = useState([])
   const [exitRows, setExitRows] = useState([])
   const [entryRows, setEntryRows] = useState([])
   const [ncValues, setNcValues] = useState({})
@@ -124,6 +280,9 @@ export default function DataEntry({ date }) {
   const [ncStudentQuery, setNcStudentQuery] = useState('')
   const [ncReduceQty, setNcReduceQty] = useState({})
   const [ncReducing, setNcReducing] = useState('')
+  // Rosters for the roll-number dropdowns, by grade:section.
+  const [rosters, setRosters] = useState({})
+  const [rosterBusy, setRosterBusy] = useState({})
   const [uploadOpen, setUploadOpen] = useState(false)
   const [scanOpen, setScanOpen] = useState(false)
   const bulkSeq = useRef(0)
@@ -179,6 +338,8 @@ export default function DataEntry({ date }) {
             key: row.rollNo,
             rollNo: row.rollNo,
             name: row.name,
+            grade: row.grade,
+            section: row.section,
             classLabel: row.classLabel,
             reason: row.restrictionReason || '',
             status: row.status || 'pending',
@@ -195,6 +356,8 @@ export default function DataEntry({ date }) {
             key: row.rollNo,
             rollNo: row.rollNo,
             name: row.name,
+            grade: row.grade,
+            section: row.section,
             classLabel: row.classLabel,
             subjects: row.subjects || '',
             saved: true,
@@ -374,6 +537,54 @@ export default function DataEntry({ date }) {
   const patch = (setList, index, values) =>
     setList((current) => current.map((row, i) => (i === index ? { ...row, ...values } : row)))
 
+  // The RN dropdown lists the class picked on the row, so a new row never has
+  // a roll number typed by hand.
+  const loadRoster = async (grade, section) => {
+    const key = `${grade}:${section}`
+    setRosterBusy((current) => ({ ...current, [key]: true }))
+    try {
+      const res = await api.rosterStudents({ grade, section, limit: 200 })
+      setRosters((current) => ({ ...current, [key]: res.rows || [] }))
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setRosterBusy((current) => {
+        const next = { ...current }
+        delete next[key]
+        return next
+      })
+    }
+  }
+
+  const pickClass = (setList, index, key) => {
+    const [grade, section] = key ? key.split(':') : ['', '']
+    setList((current) =>
+      current.map((row, i) =>
+        i === index
+          ? {
+              ...row,
+              grade,
+              section,
+              classLabel: grade ? classLabelOf(grade, section) : '',
+              rollNo: '',
+              name: '',
+            }
+          : row
+      )
+    )
+    if (grade) loadRoster(grade, section)
+  }
+
+  const pickRoll = (setList, index, rollNo) => {
+    setList((current) =>
+      current.map((row, i) => {
+        if (i !== index) return row
+        const found = (rosters[classKeyOf(row)] || []).find((student) => student.rollNo === rollNo)
+        return { ...row, rollNo, name: found?.name || '' }
+      })
+    )
+  }
+
   const dropRow = (list, setList, sheet, index) => {
     const row = list[index]
     if (row?.saved && row.rollNo) {
@@ -444,6 +655,12 @@ export default function DataEntry({ date }) {
 
     if (rows.length === 0 && removed[sheet].length === 0) {
       setError('Add at least one row to the sheet first.')
+      return false
+    }
+
+    const waiting = list.find((row) => row.manual && classKeyOf(row) && !row.rollNo.trim())
+    if (waiting) {
+      setError(`Pick a roll number from ${waiting.classLabel} on the new row, or remove the row.`)
       return false
     }
 
@@ -870,6 +1087,26 @@ export default function DataEntry({ date }) {
       ? 'The 10:30 am deadline has passed. Entries saved now are marked late.'
       : `Every section’s data must be entered before 10:30 am today · ${minutesLeft} minute${minutesLeft === 1 ? '' : 's'} left.`
 
+  // The filter narrows the sheet rows, the NC section list and the class picker
+  // to one year; "All" leaves everything visible.
+  const classGroups =
+    year === 'ALL' ? CLASS_GROUPS : CLASS_GROUPS.filter((group) => group.grade === year)
+  // A row whose class has not been picked yet is always shown, so “Add row”
+  // under a filter never opens an invisible row.
+  const matchesYear = (row) => year === 'ALL' || !classKeyOf(row) || yearOfRow(row) === year
+  const visibleExit = exitRows
+    .map((row, index) => ({ row, index }))
+    .filter(
+      ({ row }) =>
+        matchesYear(row) &&
+        (!selectedExitSections.length ||
+          !classKeyOf(row) ||
+          selectedExitSections.includes(classKeyOf(row)))
+    )
+  const visibleEntry = entryRows
+    .map((row, index) => ({ row, index }))
+    .filter(({ row }) => matchesYear(row))
+
   return (
     <div className="de-wrap">
       {notice ? <div className="de-notice">{notice}</div> : null}
@@ -879,33 +1116,68 @@ export default function DataEntry({ date }) {
       </p>
 
       <div className="de-sheet">
-        {!activeNcSection ? <div className="de-tabs" role="tablist" aria-label="Workbook sheets">
-        {TABS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={tab === item.id}
-            className={`de-tab${tab === item.id ? ' is-active' : ''}`}
-            onClick={() => {
-              setTab(item.id)
-              setNotice('')
-              setError('')
-            }}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div> : null}
+        {!activeNcSection ? (
+          <div className="de-head">
+            <div className="de-tabs" role="tablist" aria-label="Workbook sheets">
+              {TABS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === item.id}
+                  className={`de-tab${tab === item.id ? ' is-active' : ''}`}
+                  onClick={() => {
+                    setTab(item.id)
+                    setNotice('')
+                    setError('')
+                  }}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            {tab !== 'bus' ? (
+              <div className="de-year" role="group" aria-label="Year filter">
+                {[
+                  { id: 'ALL', label: 'All' },
+                  { id: 'PU1', label: '1PU' },
+                  { id: 'PU2', label: '2PU' },
+                ].map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={year === item.id}
+                    className={`de-year-btn${year === item.id ? ' is-active' : ''}`}
+                    onClick={() => setYear(item.id)}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
 
         {loading ? <p className="de-loading">Loading the sheets…</p> : null}
 
       {!loading && tab === 'exit' ? (
         <ExcelSheet
           reserveHeader
-          meta={`${exitRows.length} row${exitRows.length === 1 ? '' : 's'}`}
+          meta={
+            year === 'ALL' && selectedExitSections.length === 0
+              ? `${exitRows.length} row${exitRows.length === 1 ? '' : 's'}`
+              : `${visibleExit.length} of ${exitRows.length} rows`
+          }
           barStart={
             <div className="de-actions">
+              <SectionMultiFilter
+                sections={SECTION_FILTER_OPTIONS}
+                selected={selectedExitSections}
+                onChange={(next) => {
+                  setSelectedExitSections(next)
+                  setYear('ALL')
+                }}
+              />
               <button
                 type="button"
                 className="de-btn is-icon"
@@ -925,7 +1197,7 @@ export default function DataEntry({ date }) {
             'RN',
             'NAME',
             'REASON',
-            { key: 'del', label: '' },
+            'STATUS',
           ]}
           toolbar={
             <div className="de-actions">
@@ -951,19 +1223,75 @@ export default function DataEntry({ date }) {
                 No exit restrictions on this date. Use “Add row” to type one.
               </td>
             </tr>
+          ) : visibleExit.length === 0 ? (
+            <tr>
+              <td className="xls-empty" colSpan={6}>
+                {selectedExitSections.length
+                  ? 'No rows match the selected class sections.'
+                  : `No ${year === 'PU1' ? '1PU' : '2PU'} rows on this sheet. Choose “All” to see every class.`}
+              </td>
+            </tr>
           ) : (
-            exitRows.map((row, index) => (
+            visibleExit.map(({ row, index }, position) => (
               <tr key={row.key} className="xls-row">
-                <td className="xls-no">{index + 1}</td>
-                <td className="de-sec">{row.classLabel || '-'}</td>
+                <td className="xls-no">{position + 1}</td>
+                <td className="de-sec">
+                  {row.manual ? (
+                    <SheetSelect
+                      className="is-sec"
+                      value={classKeyOf(row)}
+                      placeholder="Pick class"
+                      groups={classGroups.map((group) => ({
+                        label: classLabelOf(group.grade, 'A').slice(0, 2),
+                        items: group.sections.map((section) => ({
+                          value: `${group.grade}:${section}`,
+                          label: classLabelOf(group.grade, section),
+                        })),
+                      }))}
+                      onChange={(next) => pickClass(setExitRows, index, next)}
+                    />
+                  ) : (
+                    row.classLabel || '-'
+                  )}
+                </td>
                 <td>
-                  <input
-                    className="de-input is-roll"
-                    value={row.rollNo}
-                    placeholder="26A141"
-                    onChange={(event) => patch(setExitRows, index, { rollNo: event.target.value })}
-                    onBlur={(event) => lookup(index, event.target.value, 'exit')}
-                  />
+                  {row.manual ? (
+                    <SheetSelect
+                      className="is-roll"
+                      wide
+                      value={row.rollNo}
+                      disabled={!classKeyOf(row)}
+                      placeholder={
+                        !classKeyOf(row)
+                          ? 'Pick class first'
+                          : rosterBusy[classKeyOf(row)]
+                            ? 'Loading…'
+                            : 'Pick RN'
+                      }
+                      groups={[
+                        {
+                          items: (rosters[classKeyOf(row)] || []).map((student) => ({
+                            value: student.rollNo,
+                            label: `${student.rollNo} · ${student.name}`,
+                          })),
+                        },
+                      ]}
+                      onOpen={() => {
+                        if (classKeyOf(row) && !rosters[classKeyOf(row)] && !rosterBusy[classKeyOf(row)]) {
+                          loadRoster(row.grade, row.section)
+                        }
+                      }}
+                      onChange={(next) => pickRoll(setExitRows, index, next)}
+                    />
+                  ) : (
+                    <input
+                      className="de-input is-roll"
+                      value={row.rollNo}
+                      placeholder="26A141"
+                      onChange={(event) => patch(setExitRows, index, { rollNo: event.target.value })}
+                      onBlur={(event) => lookup(index, event.target.value, 'exit')}
+                    />
+                  )}
                 </td>
                 <td className="xls-name">{row.name || '-'}</td>
                 <td>
@@ -975,6 +1303,17 @@ export default function DataEntry({ date }) {
                   />
                 </td>
                 <td className="xls-actions">
+                  <select
+                    className={`de-input is-status${row.status ? ` st-${row.status}` : ''}`}
+                    value={['acknowledged', 'absent', 'excused'].includes(row.status) ? row.status : ''}
+                    aria-label={`Status for ${row.name || row.rollNo || 'student'}`}
+                    onChange={(event) => patch(setExitRows, index, { status: event.target.value })}
+                  >
+                    <option value="">Choose status</option>
+                    <option value="acknowledged">Acknowledged</option>
+                    <option value="absent">Absent</option>
+                    <option value="excused">Excused</option>
+                  </select>
                   <button
                     type="button"
                     className="de-del"
@@ -993,7 +1332,11 @@ export default function DataEntry({ date }) {
       {!loading && tab === 'entry' ? (
         <ExcelSheet
           reserveHeader
-          meta={`${entryRows.length} row${entryRows.length === 1 ? '' : 's'}`}
+          meta={
+            year === 'ALL'
+              ? `${entryRows.length} row${entryRows.length === 1 ? '' : 's'}`
+              : `${visibleEntry.length} of ${entryRows.length} rows`
+          }
           barStart={
             <div className="de-actions">
               <button
@@ -1024,19 +1367,74 @@ export default function DataEntry({ date }) {
                 No pending entry NOCs on this date. Use “Add row” to type one.
               </td>
             </tr>
+          ) : visibleEntry.length === 0 ? (
+            <tr>
+              <td className="xls-empty" colSpan={6}>
+                No {year === 'PU1' ? '1PU' : '2PU'} rows on this sheet. Choose “All” to see every
+                class.
+              </td>
+            </tr>
           ) : (
-            entryRows.map((row, index) => (
+            visibleEntry.map(({ row, index }, position) => (
               <tr key={row.key} className="xls-row">
-                <td className="xls-no">{index + 1}</td>
-                <td className="de-sec">{row.classLabel || '-'}</td>
+                <td className="xls-no">{position + 1}</td>
+                <td className="de-sec">
+                  {row.manual ? (
+                    <SheetSelect
+                      className="is-sec"
+                      value={classKeyOf(row)}
+                      placeholder="Pick class"
+                      groups={classGroups.map((group) => ({
+                        label: classLabelOf(group.grade, 'A').slice(0, 2),
+                        items: group.sections.map((section) => ({
+                          value: `${group.grade}:${section}`,
+                          label: classLabelOf(group.grade, section),
+                        })),
+                      }))}
+                      onChange={(next) => pickClass(setEntryRows, index, next)}
+                    />
+                  ) : (
+                    row.classLabel || '-'
+                  )}
+                </td>
                 <td>
-                  <input
-                    className="de-input is-roll"
-                    value={row.rollNo}
-                    placeholder="26A131"
-                    onChange={(event) => patch(setEntryRows, index, { rollNo: event.target.value })}
-                    onBlur={(event) => lookup(index, event.target.value, 'entry')}
-                  />
+                  {row.manual ? (
+                    <SheetSelect
+                      className="is-roll"
+                      wide
+                      value={row.rollNo}
+                      disabled={!classKeyOf(row)}
+                      placeholder={
+                        !classKeyOf(row)
+                          ? 'Pick class first'
+                          : rosterBusy[classKeyOf(row)]
+                            ? 'Loading…'
+                            : 'Pick RN'
+                      }
+                      groups={[
+                        {
+                          items: (rosters[classKeyOf(row)] || []).map((student) => ({
+                            value: student.rollNo,
+                            label: `${student.rollNo} · ${student.name}`,
+                          })),
+                        },
+                      ]}
+                      onOpen={() => {
+                        if (classKeyOf(row) && !rosters[classKeyOf(row)] && !rosterBusy[classKeyOf(row)]) {
+                          loadRoster(row.grade, row.section)
+                        }
+                      }}
+                      onChange={(next) => pickRoll(setEntryRows, index, next)}
+                    />
+                  ) : (
+                    <input
+                      className="de-input is-roll"
+                      value={row.rollNo}
+                      placeholder="26A131"
+                      onChange={(event) => patch(setEntryRows, index, { rollNo: event.target.value })}
+                      onBlur={(event) => lookup(index, event.target.value, 'entry')}
+                    />
+                  )}
                 </td>
                 <td className="xls-name">{row.name || '-'}</td>
                 <td>
@@ -1065,10 +1463,7 @@ export default function DataEntry({ date }) {
 
       {!loading && tab === 'nc' && !activeNcSection ? (
         <div className="de-nc">
-          {[
-            { grade: 'PU1', sections: PU1_SECTIONS },
-            { grade: 'PU2', sections: PU2_SECTIONS },
-          ].map((group) => (
+          {classGroups.map((group) => (
             <ExcelSheet
               key={group.grade}
               reserveHeader

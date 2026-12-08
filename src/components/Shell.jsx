@@ -41,6 +41,7 @@ const NAV_SUBTITLES = {
   routes: 'Live bus arrival log',
   manage: 'Cut-offs & riders',
   'extra-class': 'After-school ER sheet',
+  approval: 'Turned-up status & IDs',
   check: 'Roll lookup & pass check',
   passes: 'Approved departures',
   watchlist: 'Blocked exits',
