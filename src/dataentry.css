@@ -25,6 +25,53 @@
   border-top: 1px solid #e2e8f2;
 }
 
+/* The tabs and the 1PU / 2PU filter share the card's top edge. */
+.de-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 12px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f2;
+}
+
+.de-head .de-tabs {
+  flex: 1;
+  min-width: 0;
+  border-bottom: 0;
+}
+
+.de-year {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 2px;
+  background: #eef2f9;
+  border-radius: 6px;
+}
+
+.de-year-btn {
+  padding: 4px 9px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  color: #64748b;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.de-year-btn:hover {
+  color: #1d4ed8;
+}
+
+.de-year-btn.is-active {
+  color: #1d4ed8;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
 .de-tabs {
   display: flex;
   gap: 22px;

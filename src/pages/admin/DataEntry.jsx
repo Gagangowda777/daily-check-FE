@@ -47,7 +47,12 @@ const PU2_SECTIONS = [
 const classLabelOf = (grade, section) => `${grade === 'PU1' ? '11' : '12'}${section}`
 // A manual row asks for the class first; its roll number is then picked from
 // that class's roster instead of being typed.
-const classKeyOf = (row) => (row.grade && row.section ? `${row.grade}:${row.section}` : '')
+const classKeyOf = (row) => {
+  if (row.grade && row.section) return `${row.grade}:${row.section}`
+  const match = String(row.classLabel || '').trim().toUpperCase().match(/^(11|12)([A-Z]{1,2})$/)
+  return match ? `${match[1] === '11' ? 'PU1' : 'PU2'}:${match[2]}` : ''
+}
+const yearOfRow = (row) => classKeyOf(row).split(':')[0]
 const CLASS_GROUPS = [
   { grade: 'PU1', sections: PU1_SECTIONS },
   { grade: 'PU2', sections: PU2_SECTIONS },
@@ -122,6 +127,8 @@ const savedRowsLast = (rows, rolls = []) => {
 
 export default function DataEntry({ date }) {
   const [tab, setTab] = useState('exit')
+  // The 1PU / 2PU filter on the card's top edge: one year's sections at a time.
+  const [year, setYear] = useState('ALL')
   const [exitRows, setExitRows] = useState([])
   const [entryRows, setEntryRows] = useState([])
   const [ncValues, setNcValues] = useState({})
@@ -189,6 +196,8 @@ export default function DataEntry({ date }) {
             key: row.rollNo,
             rollNo: row.rollNo,
             name: row.name,
+            grade: row.grade,
+            section: row.section,
             classLabel: row.classLabel,
             reason: row.restrictionReason || '',
             status: row.status || 'pending',
@@ -205,6 +214,8 @@ export default function DataEntry({ date }) {
             key: row.rollNo,
             rollNo: row.rollNo,
             name: row.name,
+            grade: row.grade,
+            section: row.section,
             classLabel: row.classLabel,
             subjects: row.subjects || '',
             saved: true,
@@ -934,6 +945,20 @@ export default function DataEntry({ date }) {
       ? 'The 10:30 am deadline has passed. Entries saved now are marked late.'
       : `Every section’s data must be entered before 10:30 am today · ${minutesLeft} minute${minutesLeft === 1 ? '' : 's'} left.`
 
+  // The filter narrows the sheet rows, the NC section list and the class picker
+  // to one year; "All" leaves everything visible.
+  const classGroups =
+    year === 'ALL' ? CLASS_GROUPS : CLASS_GROUPS.filter((group) => group.grade === year)
+  // A row whose class has not been picked yet is always shown, so “Add row”
+  // under a filter never opens an invisible row.
+  const matchesYear = (row) => year === 'ALL' || !classKeyOf(row) || yearOfRow(row) === year
+  const visibleExit = exitRows
+    .map((row, index) => ({ row, index }))
+    .filter(({ row }) => matchesYear(row))
+  const visibleEntry = entryRows
+    .map((row, index) => ({ row, index }))
+    .filter(({ row }) => matchesYear(row))
+
   return (
     <div className="de-wrap">
       {notice ? <div className="de-notice">{notice}</div> : null}
@@ -943,31 +968,58 @@ export default function DataEntry({ date }) {
       </p>
 
       <div className="de-sheet">
-        {!activeNcSection ? <div className="de-tabs" role="tablist" aria-label="Workbook sheets">
-        {TABS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={tab === item.id}
-            className={`de-tab${tab === item.id ? ' is-active' : ''}`}
-            onClick={() => {
-              setTab(item.id)
-              setNotice('')
-              setError('')
-            }}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div> : null}
+        {!activeNcSection ? (
+          <div className="de-head">
+            <div className="de-tabs" role="tablist" aria-label="Workbook sheets">
+              {TABS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === item.id}
+                  className={`de-tab${tab === item.id ? ' is-active' : ''}`}
+                  onClick={() => {
+                    setTab(item.id)
+                    setNotice('')
+                    setError('')
+                  }}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            {tab !== 'bus' ? (
+              <div className="de-year" role="group" aria-label="Year filter">
+                {[
+                  { id: 'ALL', label: 'All' },
+                  { id: 'PU1', label: '1PU' },
+                  { id: 'PU2', label: '2PU' },
+                ].map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={year === item.id}
+                    className={`de-year-btn${year === item.id ? ' is-active' : ''}`}
+                    onClick={() => setYear(item.id)}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
 
         {loading ? <p className="de-loading">Loading the sheets…</p> : null}
 
       {!loading && tab === 'exit' ? (
         <ExcelSheet
           reserveHeader
-          meta={`${exitRows.length} row${exitRows.length === 1 ? '' : 's'}`}
+          meta={
+            year === 'ALL'
+              ? `${exitRows.length} row${exitRows.length === 1 ? '' : 's'}`
+              : `${visibleExit.length} of ${exitRows.length} rows`
+          }
           barStart={
             <div className="de-actions">
               <button
@@ -1015,10 +1067,17 @@ export default function DataEntry({ date }) {
                 No exit restrictions on this date. Use “Add row” to type one.
               </td>
             </tr>
+          ) : visibleExit.length === 0 ? (
+            <tr>
+              <td className="xls-empty" colSpan={6}>
+                No {year === 'PU1' ? '1PU' : '2PU'} rows on this sheet. Choose “All” to see every
+                class.
+              </td>
+            </tr>
           ) : (
-            exitRows.map((row, index) => (
+            visibleExit.map(({ row, index }, position) => (
               <tr key={row.key} className="xls-row">
-                <td className="xls-no">{index + 1}</td>
+                <td className="xls-no">{position + 1}</td>
                 <td className="de-sec">
                   {row.manual ? (
                     <select
@@ -1027,7 +1086,7 @@ export default function DataEntry({ date }) {
                       onChange={(event) => pickClass(setExitRows, index, event.target.value)}
                     >
                       <option value="">Pick class</option>
-                      {CLASS_GROUPS.map((group) => (
+                      {classGroups.map((group) => (
                         <optgroup
                           key={group.grade}
                           label={classLabelOf(group.grade, 'A').slice(0, 2)}
@@ -1108,7 +1167,11 @@ export default function DataEntry({ date }) {
       {!loading && tab === 'entry' ? (
         <ExcelSheet
           reserveHeader
-          meta={`${entryRows.length} row${entryRows.length === 1 ? '' : 's'}`}
+          meta={
+            year === 'ALL'
+              ? `${entryRows.length} row${entryRows.length === 1 ? '' : 's'}`
+              : `${visibleEntry.length} of ${entryRows.length} rows`
+          }
           barStart={
             <div className="de-actions">
               <button
@@ -1139,10 +1202,17 @@ export default function DataEntry({ date }) {
                 No pending entry NOCs on this date. Use “Add row” to type one.
               </td>
             </tr>
+          ) : visibleEntry.length === 0 ? (
+            <tr>
+              <td className="xls-empty" colSpan={6}>
+                No {year === 'PU1' ? '1PU' : '2PU'} rows on this sheet. Choose “All” to see every
+                class.
+              </td>
+            </tr>
           ) : (
-            entryRows.map((row, index) => (
+            visibleEntry.map(({ row, index }, position) => (
               <tr key={row.key} className="xls-row">
-                <td className="xls-no">{index + 1}</td>
+                <td className="xls-no">{position + 1}</td>
                 <td className="de-sec">
                   {row.manual ? (
                     <select
@@ -1151,7 +1221,7 @@ export default function DataEntry({ date }) {
                       onChange={(event) => pickClass(setEntryRows, index, event.target.value)}
                     >
                       <option value="">Pick class</option>
-                      {CLASS_GROUPS.map((group) => (
+                      {classGroups.map((group) => (
                         <optgroup
                           key={group.grade}
                           label={classLabelOf(group.grade, 'A').slice(0, 2)}
@@ -1231,10 +1301,7 @@ export default function DataEntry({ date }) {
 
       {!loading && tab === 'nc' && !activeNcSection ? (
         <div className="de-nc">
-          {[
-            { grade: 'PU1', sections: PU1_SECTIONS },
-            { grade: 'PU2', sections: PU2_SECTIONS },
-          ].map((group) => (
+          {classGroups.map((group) => (
             <ExcelSheet
               key={group.grade}
               reserveHeader
